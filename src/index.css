@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --nexo-deep: #10243A;
+    --nexo-trust: #1769AA;
+    --nexo-teal: #16A6A1;
+    --nexo-amber: #F2B544;
+    --nexo-ice: #F4F7FA;
+    --nexo-border: #DCE4EC;
+    --nexo-muted: #637386;
+    --nexo-success: #16845B;
+    --nexo-error: #C83C45;
+    --nexo-warning: #C88918;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #10243A;
+    background-color: #FFFFFF;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

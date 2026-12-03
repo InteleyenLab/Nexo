@@ -1,0 +1,6 @@
+{
+  "name": "NEXO Reclamaciones — Orientación y Gestión de Reclamaciones",
+  "description": "Plataforma especializada en orientación técnica, organización probatoria y acompañamiento en reclamaciones de daños causados por terceros ante aseguradoras.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
