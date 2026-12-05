@@ -148,16 +148,19 @@ function renderDocument(pathname) {
   return template
     .replace(/<title>.*?<\/title>/s, '')
     .replace(/<meta name="description"[^>]*>/, '')
+    .replace(/<link rel="canonical"[^>]*>/, '')
     .replace('</head>', `${head}</head>`)
     .replace('<div id="root"></div>', `<div id="root">${renderAgentHtml(page)}</div>`);
 }
+
+const wantsMarkdown = (req) => req.accepts(['text/html', 'text/markdown']) === 'text/markdown';
 
 app.use(express.static(distDir, { index: false }));
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ ok: false, message: 'API route not found.' });
   const page = getAgentPage(req.path);
   if (!page) {
-    if (req.accepts('text/markdown')) {
+    if (wantsMarkdown(req)) {
       res.type('text/markdown').set('Vary', 'Accept').status(404).send('# Página no encontrada\n\nLa dirección solicitada no existe.');
     } else {
       res.status(404).set('Link', '</llms.txt>; rel="describedby"; type="text/plain"').send(renderDocument('/404'));
@@ -165,7 +168,7 @@ app.get('*', (req, res) => {
     return;
   }
   const linkHeader = '</llms.txt>; rel="describedby"; type="text/plain", </llms-full.txt>; rel="alternate"; type="text/plain", <' + req.path + '>; rel="alternate"; type="text/markdown"';
-  if (req.accepts('text/markdown')) {
+  if (wantsMarkdown(req)) {
     return res.type('text/markdown').set({ Vary: 'Accept', Link: linkHeader }).send(renderAgentMarkdown(req.path, page));
   }
   return res.type('html').set({ Vary: 'Accept', Link: linkHeader }).send(renderDocument(req.path));
@@ -177,4 +180,3 @@ ensureSchema()
     console.error('Database initialization failed', error);
     process.exit(1);
   });
-
