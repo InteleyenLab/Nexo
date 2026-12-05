@@ -1,15 +1,18 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import mysql from 'mysql2/promise';
+import { getAgentPage, renderAgentHtml, renderAgentMarkdown, renderJsonLd, SITE_URL } from './server/agentContent.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const distDir = path.join(__dirname, 'dist');
+const distIndexPath = path.join(distDir, 'index.html');
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
@@ -130,8 +133,43 @@ app.post('/api/intake', async (req, res) => {
   }
 });
 
+function renderDocument(pathname) {
+  const page = getAgentPage(pathname) || {
+    title: 'Página no encontrada | NEXO Reclamaciones',
+    description: 'La página solicitada no existe.',
+    h1: 'Página no encontrada',
+    intro: 'La dirección solicitada no existe o fue trasladada.',
+    sections: [['Volver al inicio', 'Consulta la información oficial de NEXO Reclamaciones desde la página principal.']]
+  };
+  const template = fs.readFileSync(distIndexPath, 'utf8');
+  const canonical = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
+  const jsonLd = JSON.stringify(renderJsonLd(pathname, page)).replace(/</g, '\\u003c');
+  const head = `<title>${page.title}</title><meta name="description" content="${page.description}"><link rel="canonical" href="${canonical}"><link rel="alternate" type="text/markdown" href="${canonical}" title="Markdown representation"><link rel="ai-catalog" href="/.well-known/ai-catalog.json"><script type="application/ld+json">${jsonLd}</script>`;
+  return template
+    .replace(/<title>.*?<\/title>/s, '')
+    .replace(/<meta name="description"[^>]*>/, '')
+    .replace('</head>', `${head}</head>`)
+    .replace('<div id="root"></div>', `<div id="root">${renderAgentHtml(page)}</div>`);
+}
+
 app.use(express.static(distDir));
-app.get('*', (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
+app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ ok: false, message: 'API route not found.' });
+  const page = getAgentPage(req.path);
+  if (!page) {
+    if (req.accepts('text/markdown')) {
+      res.type('text/markdown').set('Vary', 'Accept').status(404).send('# Página no encontrada\n\nLa dirección solicitada no existe.');
+    } else {
+      res.status(404).set('Link', '</llms.txt>; rel="describedby"; type="text/plain"').send(renderDocument('/404'));
+    }
+    return;
+  }
+  const linkHeader = '</llms.txt>; rel="describedby"; type="text/plain", </llms-full.txt>; rel="alternate"; type="text/plain", <' + req.path + '>; rel="alternate"; type="text/markdown"';
+  if (req.accepts('text/markdown')) {
+    return res.type('text/markdown').set({ Vary: 'Accept', Link: linkHeader }).send(renderAgentMarkdown(req.path, page));
+  }
+  return res.type('html').set({ Vary: 'Accept', Link: linkHeader }).send(renderDocument(req.path));
+});
 
 ensureSchema()
   .then(() => app.listen(port, () => console.log(`NEXO server listening on port ${port}`)))
