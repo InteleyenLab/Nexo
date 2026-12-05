@@ -37,6 +37,8 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [lastSubmitted, setLastSubmitted] = useState<IntakeSubmission | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const validateStep1 = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -90,12 +92,25 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     if (draft.step === 3) onUpdateDraft({ step: 2 });
   };
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateStep3()) return;
 
-    const randomDigits = Math.floor(1000 + Math.random() * 9000);
-    const referenceCode = `NEXO-2026-${randomDigits}`;
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const response = await fetch('/api/intake', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(draft)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (result.errors) setErrors(result.errors);
+        throw new Error(result.message || 'No fue posible registrar la solicitud.');
+      }
+
+      const referenceCode = result.referenceCode as string;
     const selectedCategoryObj = DAMAGE_CATEGORIES.find((c) => c.id === draft.category);
     const categoryTitle = selectedCategoryObj ? selectedCategoryObj.shortTitle : 'Caso General';
 
@@ -123,18 +138,17 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     const submission: IntakeSubmission = {
       ...draft,
       referenceCode,
-      createdAt: new Date().toLocaleDateString('es-CO', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      }),
+      createdAt: result.createdAt || new Date().toISOString(),
       whatsappUrl: buildWhatsAppUrl(whatsappSummary)
     };
 
     onSubmitIntake(submission);
     setLastSubmitted(submission);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'No fue posible registrar la solicitud.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyCode = (code: string) => {
@@ -695,6 +709,13 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   <span>{errors.privacyConsent}</span>
                 </div>
               )}
+
+              {submitError && (
+                <div role="alert" className="flex items-center gap-2 text-xs text-[#C83C45] bg-[#C83C45]/5 p-3 rounded-[8px] border border-[#C83C45]/20">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#DCE4EC]">
@@ -709,10 +730,11 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
 
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
               >
                 <FileText className="w-4 h-4" />
-                <span>Enviar mi caso para evaluación inicial</span>
+                <span>{isSubmitting ? 'Registrando solicitud…' : 'Enviar mi caso para evaluación inicial'}</span>
               </button>
             </div>
           </div>
@@ -721,3 +743,4 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     </div>
   );
 };
+
