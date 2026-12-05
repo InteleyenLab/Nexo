@@ -125,7 +125,9 @@ export const Layout: React.FC<LayoutProps> = ({
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden p-2 text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] border border-[#DCE4EC]"
-              aria-label="Abrir menú de navegación"
+              aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -134,7 +136,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-b border-[#DCE4EC] px-4 pt-3 pb-5 space-y-2">
+          <div id="mobile-navigation" className="lg:hidden bg-white border-b border-[#DCE4EC] px-4 pt-3 pb-5 space-y-2">
             {navItems.map((item) => {
               const isActive =
                 item.path === '/'
@@ -469,3 +471,4 @@ export const Layout: React.FC<LayoutProps> = ({
     </div>
   );
 };
+
