@@ -152,7 +152,7 @@ function renderDocument(pathname) {
     .replace('<div id="root"></div>', `<div id="root">${renderAgentHtml(page)}</div>`);
 }
 
-app.use(express.static(distDir));
+app.use(express.static(distDir, { index: false }));
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ ok: false, message: 'API route not found.' });
   const page = getAgentPage(req.path);
