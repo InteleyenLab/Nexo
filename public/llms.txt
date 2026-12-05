@@ -1,0 +1,26 @@
+# NEXO Reclamaciones
+
+> NEXO Reclamaciones ofrece orientación técnica, organización documental y acompañamiento administrativo para reclamaciones por daños causados por terceros en Colombia.
+
+## Páginas principales
+
+- [Inicio](https://www.nexoreclamaciones.com/)
+- [Qué reclamamos](https://www.nexoreclamaciones.com/que-reclamamos)
+- [Servicios](https://www.nexoreclamaciones.com/servicios)
+- [Cómo funciona](https://www.nexoreclamaciones.com/como-funciona)
+- [Guías](https://www.nexoreclamaciones.com/guias)
+- [Contacto](https://www.nexoreclamaciones.com/contacto)
+
+## Confianza y alcance
+
+- [Preguntas frecuentes](https://www.nexoreclamaciones.com/preguntas-frecuentes)
+- [Política de privacidad](https://www.nexoreclamaciones.com/politica-de-privacidad)
+- [Tratamiento de datos](https://www.nexoreclamaciones.com/tratamiento-de-datos)
+- [Términos y condiciones](https://www.nexoreclamaciones.com/terminos-y-condiciones)
+
+## Recursos para agentes
+
+- [Representación Markdown de la página principal](https://www.nexoreclamaciones.com/)
+- [Sitemap](https://www.nexoreclamaciones.com/sitemap.xml)
+- [MCP Server Card](https://www.nexoreclamaciones.com/.well-known/mcp/server-card.json)
+

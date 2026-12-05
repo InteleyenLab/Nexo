@@ -1,0 +1,11 @@
+{
+  "name": "NEXO Reclamaciones agent resources",
+  "url": "https://www.nexoreclamaciones.com/",
+  "resources": [
+    { "type": "llms", "url": "https://www.nexoreclamaciones.com/llms.txt" },
+    { "type": "llms-full", "url": "https://www.nexoreclamaciones.com/llms-full.txt" },
+    { "type": "sitemap", "url": "https://www.nexoreclamaciones.com/sitemap.xml" },
+    { "type": "mcp-server-card", "url": "https://www.nexoreclamaciones.com/.well-known/mcp/server-card.json" }
+  ]
+}
+
