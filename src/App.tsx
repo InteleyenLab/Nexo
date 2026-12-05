@@ -21,6 +21,7 @@ import { HowItWorksView } from './views/HowItWorksView';
 import { GuidesView } from './views/GuidesView';
 import { SupportAndLegalView } from './views/SupportAndLegalView';
 import { NotFoundView } from './views/NotFoundView';
+import { AboutView } from './views/AboutView';
 
 const DRAFT_STORAGE_KEY = 'nexo_intake_draft_v1';
 
@@ -303,6 +304,10 @@ export default function App() {
       );
     }
 
+    if (currentPath === '/sobre-nosotros') {
+      return <AboutView onNavigate={navigate} />;
+    }
+
     return <NotFoundView onNavigate={navigate} />;
   };
 
@@ -356,4 +361,3 @@ export default function App() {
     </Layout>
   );
 }
-

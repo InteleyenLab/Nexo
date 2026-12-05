@@ -268,58 +268,58 @@ export const Layout: React.FC<LayoutProps> = ({
               </h4>
               <ul className="space-y-2 text-sm text-white/75">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/servicios/orientacion')}
+                  <a
+                    href="/servicios/orientacion"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/servicios/orientacion'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Servicio A: Orientación Inicial ($70.000 COP)
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/servicios/acompanamiento')}
+                  <a
+                    href="/servicios/acompanamiento"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/servicios/acompanamiento'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Servicio B: Acompañamiento y Gestión
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/como-funciona')}
+                  <a
+                    href="/como-funciona"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/como-funciona'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Cómo funciona (Flujo de 7 etapas)
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/guias')}
+                  <a
+                    href="/guias"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/guias'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Guías y checklists descargables
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/preguntas-frecuentes')}
+                  <a
+                    href="/preguntas-frecuentes"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/preguntas-frecuentes'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Preguntas frecuentes (FAQs)
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/contacto')}
+                  <a
+                    href="/contacto"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/contacto'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Canales de contacto
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -331,31 +331,40 @@ export const Layout: React.FC<LayoutProps> = ({
               </h4>
               <ul className="space-y-2 text-sm text-white/75">
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/politica-de-privacidad')}
+                  <a
+                    href="/sobre-nosotros"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/sobre-nosotros'); }}
+                    className="hover:text-white transition-colors text-left"
+                  >
+                    Sobre NEXO
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/politica-de-privacidad"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/politica-de-privacidad'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Política de privacidad
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/tratamiento-de-datos')}
+                  <a
+                    href="/tratamiento-de-datos"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/tratamiento-de-datos'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Tratamiento de datos (Ley 1581)
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/terminos-y-condiciones')}
+                  <a
+                    href="/terminos-y-condiciones"
+                    onClick={(e) => { e.preventDefault(); onNavigate('/terminos-y-condiciones'); }}
                     className="hover:text-white transition-colors text-left"
                   >
                     Términos y alcance del servicio
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -471,4 +480,3 @@ export const Layout: React.FC<LayoutProps> = ({
     </div>
   );
 };
-

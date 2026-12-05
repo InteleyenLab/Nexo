@@ -13,6 +13,7 @@ const links = [
   ['/servicios', 'Servicios'],
   ['/como-funciona', 'Cómo funciona'],
   ['/guias', 'Guías'],
+  ['/sobre-nosotros', 'Sobre NEXO'],
   ['/contacto', 'Contacto'],
   ['/preguntas-frecuentes', 'Preguntas frecuentes'],
   ['/terminos-y-condiciones', 'Términos y condiciones']
@@ -38,6 +39,7 @@ const basePages = {
   '/como-funciona': { title: 'Cómo funciona | NEXO Reclamaciones', description: 'Proceso de NEXO Reclamaciones para ordenar evidencias y estructurar una reclamación.', h1: 'Cómo funciona', intro: 'El método NEXO convierte un caso disperso en una ruta documentada y verificable.', sections: [['Proceso', 'Recepción del contexto, clasificación del caso, revisión de evidencias, organización cronológica, definición de ruta, gestión administrativa y seguimiento.']] },
   '/guias': { title: 'Guías y recursos | NEXO Reclamaciones', description: 'Guías educativas de NEXO Reclamaciones sobre evidencias, aseguradoras y reclamaciones.', h1: 'Guías y recursos', intro: 'Material educativo para comprender qué información reunir y cómo ordenar un caso.', sections: [['Guías disponibles', 'Qué hacer después de un daño por tercero; cómo organizar evidencias y cronología; cómo entender una respuesta u oferta aseguradora.']] },
   '/preguntas-frecuentes': { title: 'Preguntas frecuentes | NEXO Reclamaciones', description: 'Respuestas sobre alcance, tarifas, documentos y límites del servicio NEXO.', h1: 'Preguntas frecuentes', intro: 'Respuestas directas sobre servicios, documentos, tarifas, privacidad y límites.', sections: [['Alcance', 'NEXO orienta y acompaña administrativamente; no garantiza resultados ni sustituye la representación legal reservada.']] },
+  '/sobre-nosotros': { title: 'Sobre NEXO Reclamaciones', description: 'Quiénes somos: orientación técnica, orden documental y acompañamiento administrativo en reclamaciones por daños causados por terceros.', h1: 'Sobre NEXO Reclamaciones', intro: 'Orientación técnica, orden documental y acompañamiento administrativo para estructurar reclamaciones por daños causados por terceros en Colombia.', sections: [['Qué hacemos', 'Ayudamos a comprender el caso, ordenar la evidencia disponible y definir una ruta clara de reclamación.'], ['Qué no somos', 'No somos una compañía aseguradora, no garantizamos indemnizaciones y derivamos a abogados las actuaciones reservadas por ley.'], ['Cómo trabajamos', 'Aplicamos minimización de datos, formalizamos el alcance por escrito y documentamos cada etapa del proceso.']] },
   '/contacto': { title: 'Contacto y evaluación | NEXO Reclamaciones', description: 'Solicita orientación y evaluación preliminar de tu caso con NEXO Reclamaciones.', h1: 'Contacto y evaluación preliminar', intro: 'Cuéntanos el contexto general de tu caso y te indicaremos la siguiente ruta.', sections: [['Canal de contacto', 'Correo: orientacion@nexoreclamaciones.co. También puedes completar el formulario de evaluación preliminar.']] },
   '/politica-de-privacidad': { title: 'Política de privacidad | NEXO Reclamaciones', description: 'Política de privacidad y minimización de datos de NEXO Reclamaciones.', h1: 'Política de privacidad', intro: 'NEXO aplica minimización de datos y limita la información solicitada durante el contacto inicial.', sections: [['Datos iniciales', 'El formulario solicita contexto y datos básicos. No debe incluir historias clínicas, documentos de identidad ni expedientes sensibles.']] },
   '/tratamiento-de-datos': { title: 'Tratamiento de datos personales | NEXO Reclamaciones', description: 'Política de tratamiento de datos personales de NEXO Reclamaciones.', h1: 'Tratamiento de datos personales', intro: 'Información sobre finalidades, derechos del titular y conservación de datos conforme al marco colombiano.', sections: [['Derechos', 'Puedes conocer, actualizar, rectificar o solicitar la supresión de tus datos escribiendo a orientacion@nexoreclamaciones.co.']] },
@@ -100,4 +102,3 @@ export function renderJsonLd(pathname, page) {
 }
 
 export { SITE_URL, escapeHtml };
-
