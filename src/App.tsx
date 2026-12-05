@@ -20,9 +20,9 @@ import { ServicesView } from './views/ServicesView';
 import { HowItWorksView } from './views/HowItWorksView';
 import { GuidesView } from './views/GuidesView';
 import { SupportAndLegalView } from './views/SupportAndLegalView';
+import { NotFoundView } from './views/NotFoundView';
 
 const DRAFT_STORAGE_KEY = 'nexo_intake_draft_v1';
-const SUBMISSIONS_STORAGE_KEY = 'nexo_submissions_v1';
 
 const INITIAL_DRAFT: IntakeDraft = {
   step: 1,
@@ -65,17 +65,7 @@ export default function App() {
     return INITIAL_DRAFT;
   });
 
-  const [submittedCases, setSubmittedCases] = useState<IntakeSubmission[]>(() => {
-    try {
-      const saved = localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
-    } catch {
-      // ignore localStorage read error
-    }
-    return [];
-  });
+  const [submittedCases, setSubmittedCases] = useState<IntakeSubmission[]>([]);
 
   // Save draft in localStorage
   useEffect(() => {
@@ -85,15 +75,6 @@ export default function App() {
       // ignore write error
     }
   }, [draft]);
-
-  // Save submitted cases in localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(submittedCases));
-    } catch {
-      // ignore write error
-    }
-  }, [submittedCases]);
 
   // Handle browser back/forward navigation
   useEffect(() => {
@@ -140,6 +121,15 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPath]);
 
+  useEffect(() => {
+    if (!intakeModalOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIntakeModalOpen(false);
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [intakeModalOpen]);
+
   const navigate = (path: string) => {
     setCurrentPath(path);
     try {
@@ -159,11 +149,6 @@ export default function App() {
 
   const handleClearCases = () => {
     setSubmittedCases([]);
-    try {
-      localStorage.removeItem(SUBMISSIONS_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
   };
 
   const openIntakeWithCategory = (category: CategoryId) => {
@@ -318,16 +303,7 @@ export default function App() {
       );
     }
 
-    // Fallback to Home
-    return (
-      <HomeView
-        onNavigate={navigate}
-        onSelectCategoryForIntake={openIntakeWithCategory}
-        draft={draft}
-        onUpdateDraft={updateDraft}
-        onSubmitIntake={handleSubmission}
-      />
-    );
+    return <NotFoundView onNavigate={navigate} />;
   };
 
   return (
@@ -342,11 +318,11 @@ export default function App() {
 
       {/* Modal global para "Solicitar orientación" desde cualquier vista */}
       {intakeModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-2xl rounded-[14px] shadow-xl border border-[#DCE4EC] overflow-hidden my-8">
+        <div className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" role="presentation">
+          <div className="bg-white w-full max-w-2xl rounded-[14px] shadow-xl border border-[#DCE4EC] overflow-hidden my-8" role="dialog" aria-modal="true" aria-labelledby="intake-dialog-title">
             <div className="px-6 py-4 bg-[#F4F7FA] border-b border-[#DCE4EC] flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-[#10243A]">
+                <h2 id="intake-dialog-title" className="text-base font-bold text-[#10243A]">
                   Solicitar orientación y evaluación preliminar
                 </h2>
                 <p className="text-xs text-[#637386]">
@@ -380,3 +356,4 @@ export default function App() {
     </Layout>
   );
 }
+
