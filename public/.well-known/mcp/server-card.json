@@ -1,0 +1,31 @@
+{
+  "name": "NEXO Reclamaciones Agent Interface",
+  "version": "1.0.0",
+  "description": "Public discovery card for NEXO Reclamaciones. The site exposes a health endpoint, a consent-gated intake API and WebMCP form tools.",
+  "homepage": "https://www.nexoreclamaciones.com/",
+  "endpoint": "https://www.nexoreclamaciones.com/api",
+  "capabilities": {
+    "health": true,
+    "submit_intake": true,
+    "webmcp": true
+  },
+  "tools": [
+    {
+      "name": "nexo_request_orientation",
+      "description": "Submit a preliminary orientation request after the user has provided consent.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["category", "fullName", "phone", "city", "briefDescription", "privacyConsent"],
+        "properties": {
+          "category": { "type": "string", "enum": ["vehiculos", "propiedades", "negocios", "lesiones", "otros"] },
+          "fullName": { "type": "string" },
+          "phone": { "type": "string" },
+          "city": { "type": "string" },
+          "briefDescription": { "type": "string" },
+          "privacyConsent": { "type": "boolean", "const": true }
+        }
+      }
+    }
+  ]
+}
+
