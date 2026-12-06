@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 import { createApp, ensureSchema, purgeExpired } from './server/app.js';
 import { logError } from './server/security.js';
+import { createMailer } from './server/mailer.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 3000);
@@ -19,7 +20,10 @@ const pool = mysql.createPool({
   queueLimit: 0
 });
 
-const app = createApp({ pool, distDir: path.join(__dirname, 'dist') });
+const mailer = createMailer();
+if (!mailer) console.warn('SMTP not configured: new cases will be stored but no email will be sent.');
+
+const app = createApp({ pool, distDir: path.join(__dirname, 'dist'), mailer });
 
 async function runPurge() {
   try {

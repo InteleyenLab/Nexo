@@ -111,3 +111,27 @@ describe('pages and headers', () => {
     expect((await fetch(`${base}/no-existe`)).status).toBe(404);
   });
 });
+
+describe('email notifications', () => {
+  it('notifies the team and confirms to the user without blocking the response', async () => {
+    const { createApp: build } = await import('../server/app.js');
+    const mailer = {
+      notifyTeam: vi.fn(async () => {}),
+      confirmToUser: vi.fn(async () => { throw new Error('smtp down'); })
+    };
+    const app = build({ pool, distDir: "nonexistent-dist", mailer: mailer as never });
+    const local = app.listen(0);
+    await new Promise((resolve) => local.once('listening', resolve));
+    const url = `http://127.0.0.1:${(local.address() as AddressInfo).port}/api/intake`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '10.1.1.1' },
+      body: JSON.stringify({ ...validBody, email: 'cliente@example.com' })
+    });
+    expect(response.status).toBe(201);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mailer.notifyTeam).toHaveBeenCalledTimes(1);
+    expect(mailer.confirmToUser).toHaveBeenCalledTimes(1);
+    local.close();
+  });
+});
