@@ -188,7 +188,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                   ¿Necesitas apoyo en tu caso?
                 </span>
                 <h3 className="text-lg font-bold text-white">
-                  Solicita tu Orientación Inicial ($70.000 COP)
+                  Estudiar mi caso · $70.000
                 </h3>
                 <p className="text-xs text-white/80 leading-relaxed">
                   Revisamos preliminarmente tus evidencias y te entregamos la hoja de ruta exacta para tu situación.

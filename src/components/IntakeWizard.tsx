@@ -1,23 +1,42 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { validateIntake } from '../../shared/intake.js';
 import {
   CheckCircle2,
   ArrowRight,
   ArrowLeft,
   ShieldCheck,
   MessageSquare,
-  FileText,
-  Clock,
+  Send,
   AlertCircle,
   Copy,
   Check
 } from 'lucide-react';
 import {
-  CategoryId,
   DAMAGE_CATEGORIES,
   IntakeDraft,
   IntakeSubmission,
   buildWhatsAppUrl
 } from '../data/nexoData';
+
+const SUBMIT_ERROR =
+  'No pudimos enviar tu caso. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.';
+
+const CHANNEL_LABELS: Record<IntakeDraft['preferredChannel'], string> = {
+  whatsapp: 'WhatsApp',
+  llamada: 'llamada',
+  correo: 'correo'
+};
+
+/** Fecha legible en español de Colombia (p. ej. "6 de diciembre de 2026, 3:45 p. m."). */
+export function formatSubmittedAt(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('es-CO', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'America/Bogota'
+  }).format(date);
+}
 
 interface IntakeWizardProps {
   draft: IntakeDraft;
@@ -39,11 +58,37 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   const [copiedCode, setCopiedCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const uid = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const isFirstRender = useRef(true);
+
+  // Al cambiar de paso, mover el foco al título del paso (no en la carga inicial).
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    stepHeadingRef.current?.focus();
+  }, [draft.step]);
+
+  useEffect(() => {
+    if (lastSubmitted) successHeadingRef.current?.focus();
+  }, [lastSubmitted]);
+
+  const focusFirstInvalid = () => {
+    requestAnimationFrame(() => {
+      const el = rootRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]');
+      el?.focus();
+    });
+  };
 
   const validateStep1 = (): boolean => {
     const newErrors: Record<string, string> = {};
     if (!draft.category) {
-      newErrors.category = 'Selecciona el tipo de daño o categoría de tu caso para continuar.';
+      newErrors.category = 'Elige el tipo de daño para continuar.';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -52,17 +97,21 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   const validateStep2 = (): boolean => {
     const newErrors: Record<string, string> = {};
     if (!draft.fullName.trim() || draft.fullName.trim().length < 3) {
-      newErrors.fullName = 'Ingresa tu nombre completo.';
+      newErrors.fullName = 'Escribe tu nombre completo.';
     }
-    const cleanPhone = draft.phone.replace(/\s+/g, '');
-    if (!cleanPhone || cleanPhone.length < 7) {
-      newErrors.phone = 'Ingresa un número de teléfono o celular válido.';
+    const phoneDigits = draft.phone.replace(/\D/g, '');
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      newErrors.phone = 'Escribe un celular válido (ej. 300 123 4567).';
     }
     if (!draft.city.trim()) {
-      newErrors.city = 'Indica la ciudad o municipio donde ocurrió el hecho.';
+      newErrors.city = 'Escribe la ciudad o municipio donde ocurrió.';
     }
     if (!draft.briefDescription.trim() || draft.briefDescription.trim().length < 15) {
-      newErrors.briefDescription = 'Describe brevemente qué ocurrió (mínimo 15 caracteres).';
+      newErrors.briefDescription = 'Cuéntanos un poco más (mínimo 15 caracteres).';
+    }
+    const shared = validateIntake({ ...draft, privacyConsent: true, sensitiveDataConsent: true }).errors;
+    for (const key of ['fullName', 'phone', 'email', 'city', 'briefDescription', 'incidentDate', 'insurerName', 'incidentType']) {
+      if (shared[key] && !newErrors[key]) newErrors[key] = shared[key];
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -72,17 +121,23 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     const newErrors: Record<string, string> = {};
     if (!draft.privacyConsent) {
       newErrors.privacyConsent =
-        'Debes autorizar el tratamiento de tus datos básicos conforme a la política de privacidad para enviar la evaluación.';
+        'Para enviar tu caso, necesitamos tu autorización de tratamiento de datos.';
+    }
+    if (draft.category === 'lesiones' && !draft.sensitiveDataConsent) {
+      newErrors.sensitiveDataConsent =
+        'En casos de lesiones necesitamos tu autorización expresa para tratar datos de salud.';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleNext = () => {
-    if (draft.step === 1 && validateStep1()) {
-      onUpdateDraft({ step: 2 });
-    } else if (draft.step === 2 && validateStep2()) {
-      onUpdateDraft({ step: 3 });
+    if (draft.step === 1) {
+      if (validateStep1()) onUpdateDraft({ step: 2 });
+      else focusFirstInvalid();
+    } else if (draft.step === 2) {
+      if (validateStep2()) onUpdateDraft({ step: 3 });
+      else focusFirstInvalid();
     }
   };
 
@@ -94,7 +149,10 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateStep3()) return;
+    if (!validateStep3()) {
+      focusFirstInvalid();
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError('');
@@ -102,36 +160,31 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
       const response = await fetch('/api/intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(draft)
+        body: JSON.stringify({ ...draft, website: honeypot, consentChannel: 'web' })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (result.errors) setErrors(result.errors);
-        throw new Error(result.message || 'No fue posible registrar la solicitud.');
+        throw new Error(result.message || SUBMIT_ERROR);
       }
 
       const referenceCode = result.referenceCode as string;
     const selectedCategoryObj = DAMAGE_CATEGORIES.find((c) => c.id === draft.category);
-    const categoryTitle = selectedCategoryObj ? selectedCategoryObj.shortTitle : 'Caso General';
+    const categoryTitle = selectedCategoryObj ? selectedCategoryObj.shortTitle : 'Revisión general';
 
     const serviceText =
-      draft.serviceInterest === 'orientacion'
-        ? 'Orientación Inicial ($70.000 COP)'
-        : draft.serviceInterest === 'acompanamiento'
-        ? 'Acompañamiento y Gestión'
-        : 'Por definir tras evaluación';
+      draft.serviceInterest === 'acompanamiento'
+        ? 'Acompañamiento'
+        : draft.serviceInterest === 'por_definir'
+        ? 'Por definir'
+        : 'Estudio inicial ($70.000)';
 
     const whatsappSummary = [
-      `Hola NEXO Reclamaciones, acabo de registrar mi caso para evaluación preliminar.`,
-      `• Radicado Web: ${referenceCode}`,
-      `• Categoría: ${categoryTitle}`,
-      `• Servicio de interés: ${serviceText}`,
-      `• Nombre: ${draft.fullName}`,
+      'Hola, NEXO Reclamaciones. Acabo de enviar mi caso por la web.',
+      `• Código: ${referenceCode}`,
+      `• Tipo de daño: ${categoryTitle}`,
       `• Ciudad: ${draft.city}`,
-      `• Fecha aprox. del hecho: ${draft.incidentDate || 'Por confirmar'}`,
-      `• ¿Conoce tercero/aseguradora?: Tercero (${draft.knowsThirdParty}) / Aseguradora (${draft.knowsInsurer}${
-        draft.insurerName ? ` - ${draft.insurerName}` : ''
-      })`,
+      `• Servicio: ${serviceText}`,
       `• Resumen: ${draft.briefDescription}`
     ].join('\n');
 
@@ -145,7 +198,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     onSubmitIntake(submission);
     setLastSubmitted(submission);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'No fue posible registrar la solicitud.');
+      setSubmitError(error instanceof Error && error.message !== 'Failed to fetch' ? error.message : SUBMIT_ERROR);
     } finally {
       setIsSubmitting(false);
     }
@@ -172,32 +225,33 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
 
   if (lastSubmitted) {
     const categoryName =
-      DAMAGE_CATEGORIES.find((c) => c.id === lastSubmitted.category)?.title || 'Evaluación general';
+      DAMAGE_CATEGORIES.find((c) => c.id === lastSubmitted.category)?.title || 'Revisión general';
 
     return (
-      <div className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 md:p-8 shadow-sm">
+      <div ref={rootRef} className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 md:p-8 shadow-sm">
         <div className="flex items-start gap-4 pb-6 border-b border-[#DCE4EC]">
           <div className="w-11 h-11 rounded-[10px] bg-[#16845B]/10 text-[#16845B] flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-6 h-6" />
+            <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
           </div>
           <div>
-            <div className="text-xs font-medium text-[#16845B] flex items-center gap-2">
-              <span>Ficha preliminar registrada con éxito</span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{lastSubmitted.createdAt}</span>
-            </div>
-            <h3 className="text-xl md:text-2xl font-bold text-[#10243A] mt-1">
-              Hemos recibido la información básica de tu caso
+            <h3
+              ref={successHeadingRef}
+              tabIndex={-1}
+              className="text-xl md:text-2xl font-bold text-[#10243A] focus:outline-none"
+            >
+              Recibimos tu caso
             </h3>
             <p className="text-sm text-[#637386] mt-1">
-              Tu solicitud quedó guardada en esta sesión. Puedes continuar inmediatamente por WhatsApp con el resumen estructurado para agilizar la atención.
+              Enviado el {formatSubmittedAt(lastSubmitted.createdAt)}. Te contactaremos por{' '}
+              {CHANNEL_LABELS[lastSubmitted.preferredChannel]} para agendar tu estudio inicial de 45
+              minutos.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6 bg-[#F4F7FA] p-5 rounded-[10px] border border-[#DCE4EC]">
           <div>
-            <span className="text-xs text-[#637386] block">Código de referencia interno</span>
+            <span className="text-xs text-[#637386] block">Código de referencia</span>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-base font-bold text-[#10243A] tabular-nums">
                 {lastSubmitted.referenceCode}
@@ -205,35 +259,62 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyCode(lastSubmitted.referenceCode)}
-                className="text-xs text-[#1769AA] hover:underline inline-flex items-center gap-1"
+                className="text-xs text-[#1769AA] hover:underline inline-flex items-center gap-1 min-h-8"
+                aria-label={copiedCode ? 'Código copiado' : 'Copiar código'}
               >
-                {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedCode ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
                 <span>{copiedCode ? 'Copiado' : 'Copiar'}</span>
               </button>
             </div>
           </div>
           <div>
-            <span className="text-xs text-[#637386] block">Categoría y ubicación</span>
+            <span className="text-xs text-[#637386] block">Tipo de daño y ciudad</span>
             <span className="text-sm font-semibold text-[#10243A] mt-1 block">
               {categoryName} · {lastSubmitted.city}
             </span>
           </div>
           <div className="md:col-span-2">
-            <span className="text-xs text-[#637386] block">Resumen registrado</span>
+            <span className="text-xs text-[#637386] block">Tu resumen</span>
             <p className="text-sm text-[#10243A] mt-1 line-clamp-3">{lastSubmitted.briefDescription}</p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        <div className="space-y-3 mb-6">
+          <h4 className="text-sm font-bold text-[#10243A]">Qué pasa ahora</h4>
+          <ol className="space-y-2.5">
+            {[
+              'Te escribimos para confirmar los datos de tu caso.',
+              'Pagas el estudio ($70.000) y agendamos la sesión.',
+              'Hacemos la sesión virtual de 45 minutos con tus pruebas.',
+              'Mientras tanto, reúne fotos, videos, cotizaciones y datos del responsable.'
+            ].map((item, i) => (
+              <li key={item} className="flex items-start gap-3 text-sm text-[#10243A]">
+                <span className="w-6 h-6 rounded-full bg-[#1769AA] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="pt-0.5">{item}</span>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            onClick={() => onNavigate('/guias/como-organizar-evidencias-y-cronologia')}
+            className="text-sm font-semibold text-[#1769AA] underline"
+          >
+            Ver cómo organizar tus pruebas
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#DCE4EC]">
           <a
             href={lastSubmitted.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#16845B] hover:bg-[#126B49] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#16845B] hover:bg-[#126B49] text-white text-sm font-semibold rounded-[10px] transition-colors"
           >
-            <MessageSquare className="w-4 h-4" />
-            <span>Continuar ahora por WhatsApp con mi resumen</span>
-            <ArrowRight className="w-4 h-4" />
+            <MessageSquare className="w-4 h-4" aria-hidden="true" />
+            <span>Enviar resumen por WhatsApp</span>
+            <span className="sr-only">(se abre en una pestaña nueva)</span>
           </a>
 
           <button
@@ -248,493 +329,492 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     );
   }
 
-  return (
-    <div className={`bg-white border border-[#DCE4EC] rounded-[12px] ${compact ? 'p-5 md:p-6' : 'p-6 md:p-8'} shadow-sm`}>
-      {/* Indicador de 3 pasos */}
-      <div className="pb-6 mb-6 border-b border-[#DCE4EC]">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span className="text-xs font-semibold text-[#1769AA] tracking-wide">
-            EVALUACIÓN PRELIMINAR EN 3 PASOS
-          </span>
-          <span className="text-xs text-[#637386] tabular-nums">
-            Paso {draft.step} de 3 · Tiempo estimado: 2 min
-          </span>
-        </div>
+  const fieldError = (name: string) =>
+    errors[name] ? (
+      <span id={`${uid}-${name}-error`} className="text-xs text-[#B3261E] mt-1 block">
+        {errors[name]}
+      </span>
+    ) : null;
 
-        <div className="grid grid-cols-3 gap-2">
+  const fieldA11y = (name: string) => ({
+    id: `${uid}-${name}`,
+    'aria-invalid': errors[name] ? true : undefined,
+    'aria-describedby': errors[name] ? `${uid}-${name}-error` : undefined
+  });
+
+  const inputClass =
+    'w-full px-3.5 py-2.5 min-h-11 text-base sm:text-sm text-[#10243A] bg-white border border-[#B8C5D3] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/25 aria-[invalid=true]:border-[#B3261E]';
+  const labelClass = 'block text-sm font-semibold text-[#10243A] mb-1.5';
+  const stepTitleClass = 'text-lg md:text-xl font-bold text-[#10243A] focus:outline-none';
+
+  const optionGroup = (
+    legend: string,
+    name: 'preferredChannel' | 'preferredSchedule',
+    options: { id: string; label: string }[]
+  ) => (
+    <fieldset>
+      <legend className={labelClass}>{legend}</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((opt) => {
+          const checked = draft[name] === opt.id;
+          return (
+            <label
+              key={opt.id}
+              className={`flex items-center justify-center min-h-11 px-2 text-sm font-semibold rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1769AA] ${
+                checked ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#10243A]' : 'border-[#DCE4EC] bg-white text-[#3E4E60]'
+              }`}
+            >
+              <input
+                type="radio"
+                name={`${uid}-${name}`}
+                value={opt.id}
+                checked={checked}
+                onChange={() => onUpdateDraft({ [name]: opt.id } as Partial<IntakeDraft>)}
+                className="sr-only"
+              />
+              {opt.label}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+
+  return (
+    <div ref={rootRef} className={`bg-white border border-[#DCE4EC] rounded-[12px] ${compact ? 'p-5 md:p-6' : 'p-6 md:p-8'} shadow-sm`}>
+      {/* Indicador de 3 pasos */}
+      <div className="pb-5 mb-6 border-b border-[#DCE4EC]">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span className="text-xs font-bold text-[#1769AA] tracking-wide">
+            CUÉNTANOS TU CASO EN 3 PASOS
+          </span>
+          <span className="text-xs text-[#637386] tabular-nums">Paso {draft.step} de 3 · unos 2 min</span>
+        </div>
+        <ol className="grid grid-cols-3 gap-2" aria-label="Progreso del formulario">
           {[
-            { num: 1, label: '1. Tipo de daño' },
-            { num: 2, label: '2. Datos del hecho' },
-            { num: 3, label: '3. Contacto y privacidad' }
+            { num: 1, label: 'Tipo de daño' },
+            { num: 2, label: 'Qué pasó' },
+            { num: 3, label: 'Contacto' }
           ].map((item) => {
             const isActive = draft.step === item.num;
             const isDone = draft.step > item.num;
             return (
-              <button
-                key={item.num}
-                type="button"
-                onClick={() => {
-                  if (item.num < draft.step) onUpdateDraft({ step: item.num as 1 | 2 | 3 });
-                }}
-                disabled={item.num > draft.step}
-                className={`text-left p-2.5 rounded-[8px] border transition-colors ${
-                  isActive
-                    ? 'border-[#1769AA] bg-[#1769AA]/5 text-[#10243A]'
-                    : isDone
-                    ? 'border-[#16A6A1]/40 bg-[#F4F7FA] text-[#10243A] cursor-pointer'
-                    : 'border-[#DCE4EC] bg-white text-[#637386] opacity-75 cursor-not-allowed'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold truncate">{item.label}</span>
-                  {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#16A6A1] shrink-0" />}
-                </div>
-              </button>
+              <li key={item.num}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (item.num < draft.step) onUpdateDraft({ step: item.num as 1 | 2 | 3 });
+                  }}
+                  disabled={item.num > draft.step}
+                  aria-current={isActive ? 'step' : undefined}
+                  className={`w-full text-left p-2.5 rounded-[8px] border transition-colors ${
+                    isActive
+                      ? 'border-[#1769AA] bg-[#1769AA]/5 text-[#10243A]'
+                      : isDone
+                      ? 'border-[#16A6A1]/50 bg-[#F4F7FA] text-[#10243A] cursor-pointer'
+                      : 'border-[#DCE4EC] bg-white text-[#637386] cursor-not-allowed'
+                  }`}
+                >
+                  <span className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-semibold truncate">
+                      {item.num}. {item.label}
+                    </span>
+                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#16A6A1] shrink-0" aria-label="completado" />}
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
 
       <form onSubmit={handleFinalSubmit} noValidate>
-        {/* PASO 1: Categoría de caso */}
+        {/* PASO 1 */}
         {draft.step === 1 && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg md:text-xl font-bold text-[#10243A]">
-                ¿Qué tipo de daño o situación deseas que evaluemos?
+          <fieldset className="space-y-5">
+            <legend className="mb-4">
+              <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
+                ¿Qué tipo de daño quieres que revisemos?
               </h3>
-              <p className="text-sm text-[#637386] mt-1">
-                Selecciona la categoría que mejor describa el evento causado por el tercero.
-              </p>
-            </div>
+              <span className="block text-sm text-[#637386] mt-1">
+                Elige la opción que mejor describe lo que causó el tercero.
+              </span>
+            </legend>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-describedby={errors.category ? `${uid}-category-error` : undefined}>
               {DAMAGE_CATEGORIES.map((cat) => {
                 const selected = draft.category === cat.id;
                 return (
-                  <button
+                  <label
                     key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      onUpdateDraft({ category: cat.id });
-                      setErrors({});
-                    }}
-                    className={`text-left p-4 rounded-[10px] border transition-all ${
+                    className={`block p-4 rounded-[10px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1769AA] ${
                       selected
-                        ? 'border-[#1769AA] bg-[#1769AA]/[0.04] ring-1 ring-[#1769AA]'
+                        ? 'border-[#1769AA] bg-[#1769AA]/[0.05] ring-1 ring-[#1769AA]'
                         : 'border-[#DCE4EC] hover:border-[#10243A]/40 bg-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-[#10243A]">{cat.title}</span>
-                      <span
-                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          selected ? 'border-[#1769AA] bg-[#1769AA]' : 'border-[#DCE4EC]'
-                        }`}
-                      >
-                        {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    <span className="flex items-start gap-3">
+                      <input
+                        type="radio"
+                        name={`${uid}-category`}
+                        value={cat.id}
+                        checked={selected}
+                        onChange={() => {
+                          onUpdateDraft({ category: cat.id });
+                          setErrors({});
+                        }}
+                        className="mt-0.5 w-4 h-4 accent-[#1769AA] shrink-0"
+                      />
+                      <span>
+                        <span className="block text-sm font-bold text-[#10243A]">{cat.title}</span>
+                        <span className="block text-xs text-[#637386] mt-1 line-clamp-2">{cat.subtitle}</span>
                       </span>
-                    </div>
-                    <p className="text-xs text-[#637386] mt-1.5 line-clamp-2">{cat.subtitle}</p>
-                  </button>
+                    </span>
+                  </label>
                 );
               })}
             </div>
 
             {errors.category && (
-              <div className="flex items-center gap-2 text-xs text-[#C83C45] bg-[#C83C45]/5 p-3 rounded-[8px] border border-[#C83C45]/20">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div id={`${uid}-category-error`} tabIndex={-1} role="alert" className="flex items-center gap-2 text-sm text-[#B3261E] bg-[#B3261E]/5 p-3 rounded-[8px] border border-[#B3261E]/20">
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{errors.category}</span>
               </div>
             )}
 
-            <div className="pt-2">
-              <label className="block text-xs font-semibold text-[#10243A] mb-2">
-                ¿En qué modalidad de servicio estás interesado inicialmente?
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {[
-                  {
-                    id: 'orientacion',
-                    title: 'Orientación Inicial',
-                    sub: 'Tarifa ref: COP $70.000'
-                  },
-                  {
-                    id: 'acompanamiento',
-                    title: 'Acompañamiento Integral',
-                    sub: 'Estructuración y gestión'
-                  },
-                  {
-                    id: 'por_definir',
-                    title: 'Aún no estoy seguro',
-                    sub: 'Deseo recomendación'
-                  }
-                ].map((srv) => (
-                  <button
-                    key={srv.id}
-                    type="button"
-                    onClick={() =>
-                      onUpdateDraft({
-                        serviceInterest: srv.id as IntakeDraft['serviceInterest']
-                      })
-                    }
-                    className={`p-3 rounded-[8px] border text-left transition-colors ${
-                      draft.serviceInterest === srv.id
-                        ? 'border-[#10243A] bg-[#F4F7FA] text-[#10243A]'
-                        : 'border-[#DCE4EC] bg-white text-[#637386] hover:text-[#10243A]'
-                    }`}
-                  >
-                    <div className="text-xs font-bold text-[#10243A]">{srv.title}</div>
-                    <div className="text-[11px] text-[#637386] mt-0.5">{srv.sub}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <p className="text-xs text-[#637386]">
+              Empezamos siempre con el estudio inicial (45 min · $70.000). Ahí decidimos contigo si
+              conviene un acompañamiento.
+            </p>
 
             <div className="flex items-center justify-end pt-4 border-t border-[#DCE4EC]">
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3 min-h-11 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
-                <span>Continuar al Paso 2</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Continuar</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
-          </div>
+          </fieldset>
         )}
 
-        {/* PASO 2: Datos básicos del hecho */}
+        {/* PASO 2 */}
         {draft.step === 2 && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-lg md:text-xl font-bold text-[#10243A]">
-                Datos básicos del evento y contacto
+              <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
+                Cuéntanos qué pasó
               </h3>
               <p className="text-sm text-[#637386] mt-1">
-                Cuéntanos qué ocurrió en tus propias palabras. No solicites ni adjuntes historias clínicas o documentos de identidad en este formulario.
+                Escríbelo con tus palabras. No adjuntes cédulas ni historias clínicas aquí; si las
+                necesitamos, te las pedimos después por un canal seguro.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  Nombre completo *
+                <label htmlFor={`${uid}-fullName`} className={labelClass}>
+                  Nombre completo <span aria-hidden="true">*</span>
                 </label>
                 <input
+                  {...fieldA11y('fullName')}
                   type="text"
+                  autoComplete="name"
+                  required
                   value={draft.fullName}
                   onChange={(e) => onUpdateDraft({ fullName: e.target.value })}
-                  placeholder="Ej. Carlos Andrés Gómez"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  placeholder="Ej. Carlos Gómez"
+                  className={inputClass}
                 />
-                {errors.fullName && (
-                  <span className="text-xs text-[#C83C45] mt-1 block">{errors.fullName}</span>
-                )}
+                {fieldError('fullName')}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  Teléfono / WhatsApp *
+                <label htmlFor={`${uid}-phone`} className={labelClass}>
+                  Celular o WhatsApp <span aria-hidden="true">*</span>
                 </label>
                 <input
+                  {...fieldA11y('phone')}
                   type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
                   value={draft.phone}
                   onChange={(e) => onUpdateDraft({ phone: e.target.value })}
                   placeholder="Ej. 300 123 4567"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  className={inputClass}
                 />
-                {errors.phone && (
-                  <span className="text-xs text-[#C83C45] mt-1 block">{errors.phone}</span>
-                )}
+                {fieldError('phone')}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  Ciudad o municipio del evento *
+                <label htmlFor={`${uid}-city`} className={labelClass}>
+                  Ciudad o municipio donde ocurrió <span aria-hidden="true">*</span>
                 </label>
                 <input
+                  {...fieldA11y('city')}
                   type="text"
+                  autoComplete="address-level2"
+                  required
                   value={draft.city}
                   onChange={(e) => onUpdateDraft({ city: e.target.value })}
-                  placeholder="Ej. Bogotá, Medellín, Cali..."
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  placeholder="Ej. Barranquilla, Cartagena, Bogotá…"
+                  className={inputClass}
                 />
-                {errors.city && (
-                  <span className="text-xs text-[#C83C45] mt-1 block">{errors.city}</span>
-                )}
+                {fieldError('city')}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
+                <label htmlFor={`${uid}-incidentDate`} className={labelClass}>
                   Fecha aproximada del hecho
                 </label>
                 <input
+                  id={`${uid}-incidentDate`}
                   type="date"
+                  autoComplete="off"
+                  aria-describedby={`${uid}-incidentDate-help`}
                   value={draft.incidentDate}
                   onChange={(e) => onUpdateDraft({ incidentDate: e.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  className={inputClass}
                 />
+                <span id={`${uid}-incidentDate-help`} className="text-xs text-[#637386] mt-1 block">
+                  Si no recuerdas el día exacto, pon una fecha aproximada.
+                </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  ¿Conoces al tercero responsable?
+                <label htmlFor={`${uid}-knowsThirdParty`} className={labelClass}>
+                  ¿Tienes datos de quien causó el daño?
                 </label>
                 <select
+                  id={`${uid}-knowsThirdParty`}
                   value={draft.knowsThirdParty}
-                  onChange={(e) =>
-                    onUpdateDraft({
-                      knowsThirdParty: e.target.value as IntakeDraft['knowsThirdParty']
-                    })
-                  }
-                  className="w-full px-3 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  onChange={(e) => onUpdateDraft({ knowsThirdParty: e.target.value as IntakeDraft['knowsThirdParty'] })}
+                  className={inputClass}
                 >
                   <option value="si">Sí, tengo sus datos</option>
-                  <option value="parcial">Tengo datos parciales (placa/empresa)</option>
-                  <option value="no">No tengo datos del tercero</option>
+                  <option value="parcial">Tengo algunos (placa o empresa)</option>
+                  <option value="no">No tengo sus datos</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  ¿Conoces la aseguradora?
+                <label htmlFor={`${uid}-knowsInsurer`} className={labelClass}>
+                  ¿Sabes cuál es su aseguradora?
                 </label>
                 <select
+                  id={`${uid}-knowsInsurer`}
                   value={draft.knowsInsurer}
-                  onChange={(e) =>
-                    onUpdateDraft({
-                      knowsInsurer: e.target.value as IntakeDraft['knowsInsurer']
-                    })
-                  }
-                  className="w-full px-3 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  onChange={(e) => onUpdateDraft({ knowsInsurer: e.target.value as IntakeDraft['knowsInsurer'] })}
+                  className={inputClass}
                 >
-                  <option value="si">Sí, conozco cuál es</option>
-                  <option value="en_averiguacion">Sé que tiene póliza pero no cuál</option>
-                  <option value="no">No lo sé aún</option>
+                  <option value="si">Sí, la conozco</option>
+                  <option value="en_averiguacion">Sé que tiene seguro, pero no cuál</option>
+                  <option value="no">No lo sé</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  ¿Ya presentaste reclamación?
+                <label htmlFor={`${uid}-priorClaimStatus`} className={labelClass}>
+                  ¿Ya reclamaste a la aseguradora?
                 </label>
                 <select
+                  id={`${uid}-priorClaimStatus`}
                   value={draft.priorClaimStatus}
-                  onChange={(e) =>
-                    onUpdateDraft({
-                      priorClaimStatus: e.target.value as IntakeDraft['priorClaimStatus']
-                    })
-                  }
-                  className="w-full px-3 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                  onChange={(e) => onUpdateDraft({ priorClaimStatus: e.target.value as IntakeDraft['priorClaimStatus'] })}
+                  className={inputClass}
                 >
-                  <option value="ninguna">No, aún no he radicado</option>
-                  <option value="radicada_sin_respuesta">Sí, está en estudio / me pidieron documentos</option>
-                  <option value="oferta_recibida">Sí, recibí oferta y quiero revisarla</option>
-                  <option value="objetada">Sí, recibí carta de objeción/negativa</option>
+                  <option value="ninguna">No, todavía no</option>
+                  <option value="radicada_sin_respuesta">Sí, está en estudio o me pidieron documentos</option>
+                  <option value="oferta_recibida">Sí, me hicieron una oferta y quiero revisarla</option>
+                  <option value="objetada">Sí, me la negaron u objetaron</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                Descripción breve de lo ocurrido *
+              <label htmlFor={`${uid}-briefDescription`} className={labelClass}>
+                ¿Qué pasó? <span aria-hidden="true">*</span>
               </label>
               <textarea
-                rows={3}
+                {...fieldA11y('briefDescription')}
+                aria-describedby={[errors.briefDescription ? `${uid}-briefDescription-error` : '', `${uid}-briefDescription-help`].filter(Boolean).join(' ')}
+                rows={4}
+                required
                 value={draft.briefDescription}
                 onChange={(e) => onUpdateDraft({ briefDescription: e.target.value })}
-                placeholder="Resume brevemente cómo ocurrió el daño, qué bienes resultaron afectados y qué evidencias (fotos, informe, cotización) tienes hasta ahora..."
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                placeholder="Ej.: Me chocaron la moto en un semáforo. Tengo fotos de los dos vehículos con placas y una cotización del taller."
+                className={inputClass}
               />
-              {errors.briefDescription && (
-                <span className="text-xs text-[#C83C45] mt-1 block">{errors.briefDescription}</span>
-              )}
+              {fieldError('briefDescription')}
+              <span id={`${uid}-briefDescription-help`} className="text-xs text-[#637386] mt-1 block">
+                Cuenta qué se dañó y qué pruebas tienes. No las adjuntes aquí.
+              </span>
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-[#DCE4EC]">
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-11 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Volver</span>
               </button>
-
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3 min-h-11 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
-                <span>Continuar al Paso 3</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Continuar</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>
         )}
 
-        {/* PASO 3: Preferencia de contacto y consentimiento */}
+        {/* PASO 3 */}
         {draft.step === 3 && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-lg md:text-xl font-bold text-[#10243A]">
-                Preferencia de contacto y protección de datos
+              <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
+                ¿Cómo prefieres que te contactemos?
               </h3>
               <p className="text-sm text-[#637386] mt-1">
-                Indícanos cómo prefieres que te contactemos para la revisión preliminar de tu caso.
+                Te escribimos para revisar tu caso y agendar el estudio inicial.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  Canal de contacto preferido
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'whatsapp', label: 'WhatsApp' },
-                    { id: 'llamada', label: 'Llamada' },
-                    { id: 'correo', label: 'Correo' }
-                  ].map((ch) => (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      onClick={() =>
-                        onUpdateDraft({
-                          preferredChannel: ch.id as IntakeDraft['preferredChannel']
-                        })
-                      }
-                      className={`py-2.5 px-3 text-xs font-semibold rounded-[8px] border transition-colors ${
-                        draft.preferredChannel === ch.id
-                          ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#10243A]'
-                          : 'border-[#DCE4EC] bg-white text-[#637386]'
-                      }`}
-                    >
-                      {ch.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                  Franja horaria preferida
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'manana', label: 'Mañana' },
-                    { id: 'tarde', label: 'Tarde' },
-                    { id: 'flexible', label: 'Cualquier hora' }
-                  ].map((sch) => (
-                    <button
-                      key={sch.id}
-                      type="button"
-                      onClick={() =>
-                        onUpdateDraft({
-                          preferredSchedule: sch.id as IntakeDraft['preferredSchedule']
-                        })
-                      }
-                      className={`py-2.5 px-3 text-xs font-semibold rounded-[8px] border transition-colors ${
-                        draft.preferredSchedule === sch.id
-                          ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#10243A]'
-                          : 'border-[#DCE4EC] bg-white text-[#637386]'
-                      }`}
-                    >
-                      {sch.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {optionGroup('Canal preferido', 'preferredChannel', [
+                { id: 'whatsapp', label: 'WhatsApp' },
+                { id: 'llamada', label: 'Llamada' },
+                { id: 'correo', label: 'Correo' }
+              ])}
+              {optionGroup('Horario preferido', 'preferredSchedule', [
+                { id: 'manana', label: 'Mañana' },
+                { id: 'tarde', label: 'Tarde' },
+                { id: 'flexible', label: 'Cualquier hora' }
+              ])}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#10243A] mb-1.5">
-                Correo electrónico (opcional para envío de hoja de ruta)
+              <label htmlFor={`${uid}-email`} className={labelClass}>
+                Correo electrónico (opcional)
               </label>
               <input
+                {...fieldA11y('email')}
                 type="email"
+                inputMode="email"
+                autoComplete="email"
                 value={draft.email}
                 onChange={(e) => onUpdateDraft({ email: e.target.value })}
                 placeholder="tucorreo@ejemplo.com"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#F4F7FA] border border-[#DCE4EC] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:bg-white"
+                className={inputClass}
               />
+              {fieldError('email')}
             </div>
 
-            {/* Aviso de minimización de datos y Ley 1581 */}
             <div className="bg-[#F4F7FA] p-4 rounded-[10px] border border-[#DCE4EC] space-y-3">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" />
-                <p className="text-xs text-[#637386] leading-relaxed">
-                  <strong className="text-[#10243A]">Principio de minimización y transparencia:</strong> Esta evaluación inicial permite clasificar tu caso y orientarte sobre los siguientes pasos. No garantiza indemnización ni constituye mandato judicial. Los documentos de soporte solo se solicitarán por canales seguros si decides avanzar.
+                <ShieldCheck className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-xs text-[#3E4E60] leading-relaxed">
+                  Este formulario sirve para revisar tu caso y contactarte. No garantiza una
+                  indemnización ni constituye representación legal. Los documentos solo se piden por
+                  canales seguros si decides avanzar.
                 </p>
               </div>
 
-              <label className="flex items-start gap-3 cursor-pointer pt-1">
+              <div className="flex items-start gap-3 pt-1">
                 <input
+                  {...fieldA11y('privacyConsent')}
                   type="checkbox"
+                  required
                   checked={draft.privacyConsent}
                   onChange={(e) => {
                     onUpdateDraft({ privacyConsent: e.target.checked });
                     setErrors({});
                   }}
-                  className="mt-1 w-4 h-4 accent-[#1769AA] rounded cursor-pointer"
+                  className="mt-0.5 w-5 h-5 accent-[#1769AA] rounded cursor-pointer shrink-0"
                 />
-                <span className="text-xs text-[#10243A] leading-relaxed">
-                  Autorizo de manera previa, expresa e informada el tratamiento de mis datos personales conforme a la{' '}
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/tratamiento-de-datos')}
-                    className="text-[#1769AA] underline hover:text-[#10243A]"
-                  >
-                    Política de Tratamiento de Datos (Ley 1581)
-                  </button>{' '}
+                <label htmlFor={`${uid}-privacyConsent`} className="text-sm text-[#10243A] leading-relaxed cursor-pointer">
+                  Autorizo el tratamiento de mis datos personales según la{' '}
+                  <a href="/tratamiento-de-datos" target="_blank" rel="noopener" className="text-[#1769AA] underline hover:text-[#10243A]">
+                    Política de tratamiento de datos (Ley 1581 de 2012)
+                  </a>{' '}
                   y acepto los{' '}
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/terminos-y-condiciones')}
-                    className="text-[#1769AA] underline hover:text-[#10243A]"
-                  >
-                    Términos de Orientación
-                  </button>
-                  . *
-                </span>
-              </label>
+                  <a href="/terminos-y-condiciones" target="_blank" rel="noopener" className="text-[#1769AA] underline hover:text-[#10243A]">
+                    Términos y condiciones
+                  </a>
+                  . <span aria-hidden="true">*</span>
+                </label>
+              </div>
+              {fieldError('privacyConsent')}
 
-              {errors.privacyConsent && (
-                <div className="flex items-center gap-2 text-xs text-[#C83C45] pt-1">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{errors.privacyConsent}</span>
-                </div>
+              {draft.category === 'lesiones' && (
+                <>
+                  <div className="flex items-start gap-3 pt-1">
+                    <input
+                      {...fieldA11y('sensitiveDataConsent')}
+                      type="checkbox"
+                      checked={Boolean(draft.sensitiveDataConsent)}
+                      onChange={(e) => {
+                        onUpdateDraft({ sensitiveDataConsent: e.target.checked });
+                        setErrors({});
+                      }}
+                      className="mt-0.5 w-5 h-5 accent-[#1769AA] rounded cursor-pointer shrink-0"
+                    />
+                    <label htmlFor={`${uid}-sensitiveDataConsent`} className="text-sm text-[#10243A] leading-relaxed cursor-pointer">
+                      Autorizo de forma expresa y facultativa el tratamiento de los datos de salud que incluya en
+                      mi relato, solo para evaluar mi caso. Entiendo que no estoy obligado a suministrarlos. <span aria-hidden="true">*</span>
+                    </label>
+                  </div>
+                  {fieldError('sensitiveDataConsent')}
+                </>
               )}
 
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                <label htmlFor={`${uid}-website`}>No llenar este campo</label>
+                <input
+                  id={`${uid}-website`}
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               {submitError && (
-                <div role="alert" className="flex items-center gap-2 text-xs text-[#C83C45] bg-[#C83C45]/5 p-3 rounded-[8px] border border-[#C83C45]/20">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
+                <div role="alert" className="flex items-center gap-2 text-sm text-[#B3261E] bg-[#B3261E]/5 p-3 rounded-[8px] border border-[#B3261E]/20">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{submitError}</span>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#DCE4EC]">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#DCE4EC]">
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Volver al Paso 2</span>
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>Volver</span>
               </button>
-
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
+                aria-busy={isSubmitting}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 bg-[#1769AA] hover:bg-[#10243A] disabled:opacity-70 text-white text-sm font-semibold rounded-[10px] transition-colors"
               >
-                <FileText className="w-4 h-4" />
-                <span>{isSubmitting ? 'Registrando solicitud…' : 'Enviar mi caso para evaluación inicial'}</span>
+                <Send className="w-4 h-4" aria-hidden="true" />
+                <span>{isSubmitting ? 'Enviando…' : 'Enviar mi caso'}</span>
               </button>
             </div>
           </div>
@@ -743,4 +823,3 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     </div>
   );
 };
-
