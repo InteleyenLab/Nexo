@@ -280,7 +280,7 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
         },
         {
           heading: '3. Conservación y eliminación segura',
-          body: 'Los datos de consultas preliminares que no pasen a contratación se conservan únicamente durante el tiempo necesario para atender la solicitud y fines estadísticos internos anonimizados, aplicando protocolos seguros de eliminación.'
+          body: 'Los datos de consultas preliminares que no pasen a contratación se conservan por un máximo de 12 meses desde su recepción y luego se eliminan de forma segura, salvo que el titular contrate el servicio o una norma exija conservarlos. Puedes pedir su supresión antes escribiendo a gerencia@nexoreclamaciones.com.'
         }
       ]
     },

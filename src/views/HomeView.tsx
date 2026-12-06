@@ -81,7 +81,7 @@ const NOT_DONE = [
 
 const STEPS = [
   { title: 'Cuéntanos el caso', desc: 'Formulario de 3 pasos, unos 2 minutos. Sin documentos sensibles.' },
-  { title: 'Pagas y agendas', desc: 'Te escribimos para confirmar la hora de la sesión y el pago de $70.000.' },
+  { title: 'Pagas y agendas', desc: 'Te escribimos con la hora de la sesión y los datos para pagar $70.000 por transferencia.' },
   { title: 'Sesión de 45 minutos', desc: 'Virtual, con tus pruebas a la mano. Revisamos hechos y documentos.' },
   {
     title: 'Decisión',
@@ -426,7 +426,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <h3 className="text-sm font-bold text-[#111a4a]">Qué pasa después</h3>
               <ol className="space-y-2 text-sm text-[#3b3e47] list-decimal pl-5">
                 <li>Te escribimos por el canal que elijas.</li>
-                <li>Confirmas el pago de $70.000 y agendamos.</li>
+                <li>Pagas $70.000 por transferencia y agendamos.</li>
                 <li>Hacemos la sesión virtual de 45 minutos.</li>
               </ol>
             </div>

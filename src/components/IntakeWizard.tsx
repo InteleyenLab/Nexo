@@ -284,7 +284,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           <ol className="space-y-2.5">
             {[
               'Te escribimos para confirmar los datos de tu caso.',
-              'Pagas el estudio ($70.000) y agendamos la sesión.',
+              'Pagas el estudio ($70.000) por transferencia y agendamos la sesión.',
               'Hacemos la sesión virtual de 45 minutos con tus pruebas.',
               'Mientras tanto, reúne fotos, videos, cotizaciones y datos del responsable.'
             ].map((item, i) => (
