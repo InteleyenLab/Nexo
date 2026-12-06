@@ -6,4 +6,3 @@ import { registerNexoWebMCP } from './webmcp';
 registerNexoWebMCP();
 
 createRoot(document.getElementById('root')!).render(<App />);
-

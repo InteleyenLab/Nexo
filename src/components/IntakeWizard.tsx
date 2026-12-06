@@ -228,20 +228,20 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
       DAMAGE_CATEGORIES.find((c) => c.id === lastSubmitted.category)?.title || 'Revisión general';
 
     return (
-      <div ref={rootRef} className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 md:p-8 shadow-sm">
-        <div className="flex items-start gap-4 pb-6 border-b border-[#DCE4EC]">
-          <div className="w-11 h-11 rounded-[10px] bg-[#16845B]/10 text-[#16845B] flex items-center justify-center shrink-0">
+      <div ref={rootRef} className="bg-white border border-[#e3e4e8] rounded-[8px] p-6 md:p-8 shadow-[var(--shadow-card)]">
+        <div className="flex items-start gap-4 pb-6 border-b border-[#e3e4e8]">
+          <div className="w-11 h-11 rounded-[8px] bg-[#16845B]/10 text-[#16845B] flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
           </div>
           <div>
             <h3
               ref={successHeadingRef}
               tabIndex={-1}
-              className="text-xl md:text-2xl font-bold text-[#10243A] focus:outline-none"
+              className="text-xl md:text-2xl font-bold text-[#111a4a] focus:outline-none"
             >
               Recibimos tu caso
             </h3>
-            <p className="text-sm text-[#637386] mt-1">
+            <p className="text-sm text-[#5c606b] mt-1">
               Enviado el {formatSubmittedAt(lastSubmitted.createdAt)}. Te contactaremos por{' '}
               {CHANNEL_LABELS[lastSubmitted.preferredChannel]} para agendar tu estudio inicial de 45
               minutos.
@@ -249,17 +249,17 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6 bg-[#F4F7FA] p-5 rounded-[10px] border border-[#DCE4EC]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6 bg-[#f6f6f8] p-5 rounded-[8px] border border-[#e3e4e8]">
           <div>
-            <span className="text-xs text-[#637386] block">Código de referencia</span>
+            <span className="text-xs text-[#5c606b] block">Código de referencia</span>
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-base font-bold text-[#10243A] tabular-nums">
+              <span className="text-base font-bold text-[#111a4a] tabular-nums">
                 {lastSubmitted.referenceCode}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopyCode(lastSubmitted.referenceCode)}
-                className="text-xs text-[#1769AA] hover:underline inline-flex items-center gap-1 min-h-8"
+                className="text-xs text-[#1e4199] hover:underline inline-flex items-center gap-1 min-h-8"
                 aria-label={copiedCode ? 'Código copiado' : 'Copiar código'}
               >
                 {copiedCode ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -268,19 +268,19 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             </div>
           </div>
           <div>
-            <span className="text-xs text-[#637386] block">Tipo de daño y ciudad</span>
-            <span className="text-sm font-semibold text-[#10243A] mt-1 block">
+            <span className="text-xs text-[#5c606b] block">Tipo de daño y ciudad</span>
+            <span className="text-sm font-semibold text-[#111a4a] mt-1 block">
               {categoryName} · {lastSubmitted.city}
             </span>
           </div>
           <div className="md:col-span-2">
-            <span className="text-xs text-[#637386] block">Tu resumen</span>
-            <p className="text-sm text-[#10243A] mt-1 line-clamp-3">{lastSubmitted.briefDescription}</p>
+            <span className="text-xs text-[#5c606b] block">Tu resumen</span>
+            <p className="text-sm text-[#111a4a] mt-1 line-clamp-3">{lastSubmitted.briefDescription}</p>
           </div>
         </div>
 
         <div className="space-y-3 mb-6">
-          <h4 className="text-sm font-bold text-[#10243A]">Qué pasa ahora</h4>
+          <h4 className="text-sm font-bold text-[#111a4a]">Qué pasa ahora</h4>
           <ol className="space-y-2.5">
             {[
               'Te escribimos para confirmar los datos de tu caso.',
@@ -288,8 +288,8 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               'Hacemos la sesión virtual de 45 minutos con tus pruebas.',
               'Mientras tanto, reúne fotos, videos, cotizaciones y datos del responsable.'
             ].map((item, i) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-[#10243A]">
-                <span className="w-6 h-6 rounded-full bg-[#1769AA] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums" aria-hidden="true">
+              <li key={item} className="flex items-start gap-3 text-sm text-[#111a4a]">
+                <span className="w-6 h-6 rounded-full bg-[#111a4a] text-white text-xs font-bold flex items-center justify-center shrink-0 tabular-nums" aria-hidden="true">
                   {i + 1}
                 </span>
                 <span className="pt-0.5">{item}</span>
@@ -299,18 +299,18 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('/guias/como-organizar-evidencias-y-cronologia')}
-            className="text-sm font-semibold text-[#1769AA] underline"
+            className="text-sm font-semibold text-[#1e4199] underline"
           >
             Ver cómo organizar tus pruebas
           </button>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#DCE4EC]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#e3e4e8]">
           <a
             href={lastSubmitted.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#16845B] hover:bg-[#126B49] text-white text-sm font-semibold rounded-[10px] transition-colors"
+            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#16845B] hover:bg-[#126B49] text-white text-sm font-semibold rounded-[8px] transition-colors"
           >
             <MessageSquare className="w-4 h-4" aria-hidden="true" />
             <span>Enviar resumen por WhatsApp</span>
@@ -320,7 +320,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           <button
             type="button"
             onClick={handleResetNew}
-            className="px-4 py-3 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] border border-[#DCE4EC] rounded-[10px] transition-colors whitespace-nowrap"
+            className="px-4 py-3 text-sm font-medium text-[#111a4a] hover:bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] transition-colors whitespace-nowrap"
           >
             Registrar otro caso
           </button>
@@ -343,9 +343,9 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   });
 
   const inputClass =
-    'w-full px-3.5 py-2.5 min-h-11 text-base sm:text-sm text-[#10243A] bg-white border border-[#B8C5D3] rounded-[8px] focus:outline-none focus:border-[#1769AA] focus:ring-2 focus:ring-[#1769AA]/25 aria-[invalid=true]:border-[#B3261E]';
-  const labelClass = 'block text-sm font-semibold text-[#10243A] mb-1.5';
-  const stepTitleClass = 'text-lg md:text-xl font-bold text-[#10243A] focus:outline-none';
+    'w-full px-3.5 py-2.5 min-h-11 text-base sm:text-sm text-[#111a4a] bg-white border border-[#cbcccf] rounded-[8px] focus:outline-none focus:border-[#111a4a] focus:ring-2 focus:ring-[#111a4a]/25 aria-[invalid=true]:border-[#B3261E]';
+  const labelClass = 'block text-sm font-semibold text-[#111a4a] mb-1.5';
+  const stepTitleClass = 'text-lg md:text-xl font-bold text-[#111a4a] focus:outline-none';
 
   const optionGroup = (
     legend: string,
@@ -360,8 +360,8 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           return (
             <label
               key={opt.id}
-              className={`flex items-center justify-center min-h-11 px-2 text-sm font-semibold rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1769AA] ${
-                checked ? 'border-[#1769AA] bg-[#1769AA]/10 text-[#10243A]' : 'border-[#DCE4EC] bg-white text-[#3E4E60]'
+              className={`flex items-center justify-center min-h-11 px-2 text-sm font-semibold rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#111a4a] ${
+                checked ? 'border-[#111a4a] bg-[#111a4a]/10 text-[#111a4a]' : 'border-[#e3e4e8] bg-white text-[#3b3e47]'
               }`}
             >
               <input
@@ -381,14 +381,14 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   );
 
   return (
-    <div ref={rootRef} className={`bg-white border border-[#DCE4EC] rounded-[12px] ${compact ? 'p-5 md:p-6' : 'p-6 md:p-8'} shadow-sm`}>
+    <div ref={rootRef} className={`bg-white border border-[#e3e4e8] rounded-[8px] ${compact ? 'p-5 md:p-6' : 'p-6 md:p-8'} shadow-[var(--shadow-card)]`}>
       {/* Indicador de 3 pasos */}
-      <div className="pb-5 mb-6 border-b border-[#DCE4EC]">
+      <div className="pb-5 mb-6 border-b border-[#e3e4e8]">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-bold text-[#1769AA] tracking-wide">
+          <span className="text-xs font-bold text-[#1e4199] tracking-wide">
             CUÉNTANOS TU CASO EN 3 PASOS
           </span>
-          <span className="text-xs text-[#637386] tabular-nums">Paso {draft.step} de 3 · unos 2 min</span>
+          <span className="text-xs text-[#5c606b] tabular-nums">Paso {draft.step} de 3 · unos 2 min</span>
         </div>
         <ol className="grid grid-cols-3 gap-2" aria-label="Progreso del formulario">
           {[
@@ -409,17 +409,17 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   aria-current={isActive ? 'step' : undefined}
                   className={`w-full text-left p-2.5 rounded-[8px] border transition-colors ${
                     isActive
-                      ? 'border-[#1769AA] bg-[#1769AA]/5 text-[#10243A]'
+                      ? 'border-[#111a4a] bg-[#111a4a]/5 text-[#111a4a]'
                       : isDone
-                      ? 'border-[#16A6A1]/50 bg-[#F4F7FA] text-[#10243A] cursor-pointer'
-                      : 'border-[#DCE4EC] bg-white text-[#637386] cursor-not-allowed'
+                      ? 'border-[#44b48b]/50 bg-[#f6f6f8] text-[#111a4a] cursor-pointer'
+                      : 'border-[#e3e4e8] bg-white text-[#5c606b] cursor-not-allowed'
                   }`}
                 >
                   <span className="flex items-center justify-between gap-1">
                     <span className="text-xs font-semibold truncate">
                       {item.num}. {item.label}
                     </span>
-                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#16A6A1] shrink-0" aria-label="completado" />}
+                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#167e6c] shrink-0" aria-label="completado" />}
                   </span>
                 </button>
               </li>
@@ -436,7 +436,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
                 ¿Qué tipo de daño quieres que revisemos?
               </h3>
-              <span className="block text-sm text-[#637386] mt-1">
+              <span className="block text-sm text-[#5c606b] mt-1">
                 Elige la opción que mejor describe lo que causó el tercero.
               </span>
             </legend>
@@ -447,10 +447,10 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                 return (
                   <label
                     key={cat.id}
-                    className={`block p-4 rounded-[10px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1769AA] ${
+                    className={`block p-4 rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#111a4a] ${
                       selected
-                        ? 'border-[#1769AA] bg-[#1769AA]/[0.05] ring-1 ring-[#1769AA]'
-                        : 'border-[#DCE4EC] hover:border-[#10243A]/40 bg-white'
+                        ? 'border-[#111a4a] bg-[#111a4a]/[0.05] ring-1 ring-[#111a4a]'
+                        : 'border-[#e3e4e8] hover:border-[#111a4a]/40 bg-white'
                     }`}
                   >
                     <span className="flex items-start gap-3">
@@ -463,11 +463,11 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                           onUpdateDraft({ category: cat.id });
                           setErrors({});
                         }}
-                        className="mt-0.5 w-4 h-4 accent-[#1769AA] shrink-0"
+                        className="mt-0.5 w-4 h-4 accent-[#111a4a] shrink-0"
                       />
                       <span>
-                        <span className="block text-sm font-bold text-[#10243A]">{cat.title}</span>
-                        <span className="block text-xs text-[#637386] mt-1 line-clamp-2">{cat.subtitle}</span>
+                        <span className="block text-sm font-bold text-[#111a4a]">{cat.title}</span>
+                        <span className="block text-xs text-[#5c606b] mt-1 line-clamp-2">{cat.subtitle}</span>
                       </span>
                     </span>
                   </label>
@@ -482,16 +482,16 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               </div>
             )}
 
-            <p className="text-xs text-[#637386]">
+            <p className="text-xs text-[#5c606b]">
               Empezamos siempre con el estudio inicial (45 min · $70.000). Ahí decidimos contigo si
               conviene un acompañamiento.
             </p>
 
-            <div className="flex items-center justify-end pt-4 border-t border-[#DCE4EC]">
+            <div className="flex items-center justify-end pt-4 border-t border-[#e3e4e8]">
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-6 py-3 min-h-11 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 min-h-11 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] transition-colors"
               >
                 <span>Continuar</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -507,7 +507,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
                 Cuéntanos qué pasó
               </h3>
-              <p className="text-sm text-[#637386] mt-1">
+              <p className="text-sm text-[#5c606b] mt-1">
                 Escríbelo con tus palabras. No adjuntes cédulas ni historias clínicas aquí; si las
                 necesitamos, te las pedimos después por un canal seguro.
               </p>
@@ -579,7 +579,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   onChange={(e) => onUpdateDraft({ incidentDate: e.target.value })}
                   className={inputClass}
                 />
-                <span id={`${uid}-incidentDate-help`} className="text-xs text-[#637386] mt-1 block">
+                <span id={`${uid}-incidentDate-help`} className="text-xs text-[#5c606b] mt-1 block">
                   Si no recuerdas el día exacto, pon una fecha aproximada.
                 </span>
               </div>
@@ -651,16 +651,16 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                 className={inputClass}
               />
               {fieldError('briefDescription')}
-              <span id={`${uid}-briefDescription-help`} className="text-xs text-[#637386] mt-1 block">
+              <span id={`${uid}-briefDescription-help`} className="text-xs text-[#5c606b] mt-1 block">
                 Cuenta qué se dañó y qué pruebas tienes. No las adjuntes aquí.
               </span>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-[#DCE4EC]">
+            <div className="flex items-center justify-between pt-4 border-t border-[#e3e4e8]">
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-11 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-11 text-sm font-medium text-[#111a4a] hover:bg-[#f6f6f8] rounded-[8px] transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Volver</span>
@@ -668,7 +668,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-6 py-3 min-h-11 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 min-h-11 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] transition-colors"
               >
                 <span>Continuar</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -684,7 +684,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
                 ¿Cómo prefieres que te contactemos?
               </h3>
-              <p className="text-sm text-[#637386] mt-1">
+              <p className="text-sm text-[#5c606b] mt-1">
                 Te escribimos para revisar tu caso y agendar el estudio inicial.
               </p>
             </div>
@@ -719,10 +719,10 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               {fieldError('email')}
             </div>
 
-            <div className="bg-[#F4F7FA] p-4 rounded-[10px] border border-[#DCE4EC] space-y-3">
+            <div className="bg-[#f6f6f8] p-4 rounded-[8px] border border-[#e3e4e8] space-y-3">
               <div className="flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="text-xs text-[#3E4E60] leading-relaxed">
+                <ShieldCheck className="w-5 h-5 text-[#167e6c] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="text-xs text-[#3b3e47] leading-relaxed">
                   Este formulario sirve para revisar tu caso y contactarte. No garantiza una
                   indemnización ni constituye representación legal. Los documentos solo se piden por
                   canales seguros si decides avanzar.
@@ -739,15 +739,15 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                     onUpdateDraft({ privacyConsent: e.target.checked });
                     setErrors({});
                   }}
-                  className="mt-0.5 w-5 h-5 accent-[#1769AA] rounded cursor-pointer shrink-0"
+                  className="mt-0.5 w-5 h-5 accent-[#111a4a] rounded cursor-pointer shrink-0"
                 />
-                <label htmlFor={`${uid}-privacyConsent`} className="text-sm text-[#10243A] leading-relaxed cursor-pointer">
+                <label htmlFor={`${uid}-privacyConsent`} className="text-sm text-[#111a4a] leading-relaxed cursor-pointer">
                   Autorizo el tratamiento de mis datos personales según la{' '}
-                  <a href="/tratamiento-de-datos" target="_blank" rel="noopener" className="text-[#1769AA] underline hover:text-[#10243A]">
+                  <a href="/tratamiento-de-datos" target="_blank" rel="noopener" className="text-[#1e4199] underline hover:text-[#111a4a]">
                     Política de tratamiento de datos (Ley 1581 de 2012)
                   </a>{' '}
                   y acepto los{' '}
-                  <a href="/terminos-y-condiciones" target="_blank" rel="noopener" className="text-[#1769AA] underline hover:text-[#10243A]">
+                  <a href="/terminos-y-condiciones" target="_blank" rel="noopener" className="text-[#1e4199] underline hover:text-[#111a4a]">
                     Términos y condiciones
                   </a>
                   . <span aria-hidden="true">*</span>
@@ -766,9 +766,9 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                         onUpdateDraft({ sensitiveDataConsent: e.target.checked });
                         setErrors({});
                       }}
-                      className="mt-0.5 w-5 h-5 accent-[#1769AA] rounded cursor-pointer shrink-0"
+                      className="mt-0.5 w-5 h-5 accent-[#111a4a] rounded cursor-pointer shrink-0"
                     />
-                    <label htmlFor={`${uid}-sensitiveDataConsent`} className="text-sm text-[#10243A] leading-relaxed cursor-pointer">
+                    <label htmlFor={`${uid}-sensitiveDataConsent`} className="text-sm text-[#111a4a] leading-relaxed cursor-pointer">
                       Autorizo de forma expresa y facultativa el tratamiento de los datos de salud que incluya en
                       mi relato, solo para evaluar mi caso. Entiendo que no estoy obligado a suministrarlos. <span aria-hidden="true">*</span>
                     </label>
@@ -798,11 +798,11 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               )}
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#DCE4EC]">
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#e3e4e8]">
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 text-sm font-medium text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 text-sm font-medium text-[#111a4a] hover:bg-[#f6f6f8] rounded-[8px] transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Volver</span>
@@ -811,7 +811,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                 type="submit"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 bg-[#1769AA] hover:bg-[#10243A] disabled:opacity-70 text-white text-sm font-semibold rounded-[10px] transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 bg-[#111a4a] hover:bg-[#0b1236] disabled:opacity-70 text-white text-sm font-semibold rounded-[8px] transition-colors"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
                 <span>{isSubmitting ? 'Enviando…' : 'Enviar mi caso'}</span>

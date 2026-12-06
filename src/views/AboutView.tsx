@@ -22,13 +22,13 @@ const PRINCIPLES: Array<[string, string]> = [
 
 export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => (
   <div className="bg-white">
-    <section className="bg-[#F4F7FA] border-b border-[#DCE4EC] py-12 md:py-16">
+    <section className="bg-[#f6f6f8] border-b border-[#e3e4e8] py-12 md:py-16">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4">
-        <div className="text-xs font-semibold text-[#16A6A1] tracking-wide">SOBRE NEXO</div>
-        <h1 className="text-[32px] sm:text-[44px] font-extrabold text-[#10243A] leading-tight max-w-3xl">
+        <div className="text-xs font-semibold text-[#167e6c] tracking-wide">SOBRE NEXO</div>
+        <h1 className="text-[32px] sm:text-[44px] font-semibold text-[#111a4a] leading-tight max-w-3xl">
           Sobre NEXO Reclamaciones
         </h1>
-        <p className="text-base text-[#637386] max-w-3xl leading-relaxed">
+        <p className="text-base text-[#5c606b] max-w-3xl leading-relaxed">
           Orientación técnica, orden documental y acompañamiento administrativo para estructurar
           reclamaciones por daños causados por terceros en Colombia.
         </p>
@@ -38,9 +38,9 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => (
     <section className="py-12 md:py-16">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-5">
         {PRINCIPLES.map(([title, body]) => (
-          <div key={title} className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 space-y-2">
-            <h2 className="text-lg font-bold text-[#10243A]">{title}</h2>
-            <p className="text-sm text-[#637386] leading-relaxed">{body}</p>
+          <div key={title} className="bg-white border border-[#e3e4e8] rounded-[8px] p-6 space-y-2">
+            <h2 className="text-lg font-bold text-[#111a4a]">{title}</h2>
+            <p className="text-sm text-[#5c606b] leading-relaxed">{body}</p>
           </div>
         ))}
       </div>
@@ -51,7 +51,7 @@ export const AboutView: React.FC<AboutViewProps> = ({ onNavigate }) => (
             e.preventDefault();
             onNavigate('/contacto');
           }}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#1769AA] hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#1e4199] hover:underline"
         >
           Solicitar una evaluación preliminar <ArrowRight className="w-4 h-4" />
         </a>
