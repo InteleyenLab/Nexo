@@ -160,6 +160,15 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
     res.json({ ok: true });
   }));
 
+  // Five failures (password or 2FA code) lock the account for 15 minutes.
+  const registerFailure = (user) =>
+    pool.execute(
+      user.failed_logins + 1 >= 5
+        ? 'UPDATE staff_users SET failed_logins = 0, locked_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE) WHERE id = ?'
+        : 'UPDATE staff_users SET failed_logins = failed_logins + 1 WHERE id = ?',
+      [user.id]
+    );
+
   // ---- Login / 2FA ----
   router.post('/login', loginLimiter, wrap(async (req, res) => {
     const { email, password, code } = req.body || {};
@@ -171,15 +180,7 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
     const hash = user?.password_hash || DUMMY_HASH;
     const passwordOk = verifyPassword(String(password || ''), hash) && Boolean(user?.password_hash);
     if (!user || user.locked || !passwordOk) {
-      if (user && !user.locked) {
-        const failed = user.failed_logins + 1;
-        await pool.execute(
-          failed >= 5
-            ? 'UPDATE staff_users SET failed_logins = 0, locked_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE) WHERE id = ?'
-            : 'UPDATE staff_users SET failed_logins = failed_logins + 1 WHERE id = ?',
-          [user.id]
-        );
-      }
+      if (user && !user.locked) await registerFailure(user);
       return res.status(401).json({ ok: false, message: 'Correo o contraseña incorrectos, o cuenta bloqueada por unos minutos.' });
     }
 
@@ -190,7 +191,7 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
     }
     if (!code) return res.json({ ok: true, step: 'code' });
     if (!verifyTotp(user.totp_secret, code)) {
-      await pool.execute('UPDATE staff_users SET failed_logins = failed_logins + 1 WHERE id = ?', [user.id]);
+      await registerFailure(user);
       return res.status(401).json({ ok: false, message: 'El código no es correcto.' });
     }
     await pool.execute('UPDATE staff_users SET failed_logins = 0 WHERE id = ?', [user.id]);
