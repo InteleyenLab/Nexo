@@ -41,52 +41,52 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
     return (
       <div className="bg-white">
         {/* Header del Artículo */}
-        <section className="bg-[#F4F7FA] border-b border-[#DCE4EC] py-12 md:py-16">
+        <section className="bg-[#f6f6f8] border-b border-[#e3e4e8] py-12 md:py-16">
           <div className="max-w-[1000px] mx-auto px-4 sm:px-6 space-y-5">
-            <div className="flex items-center gap-2 text-xs text-[#637386]">
+            <div className="flex items-center gap-2 text-xs text-[#5c606b]">
               <button
                 type="button"
                 onClick={() => onNavigate('/guias')}
-                className="inline-flex items-center gap-1 text-[#1769AA] font-semibold hover:underline"
+                className="inline-flex items-center gap-1 text-[#1e4199] font-semibold hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Guías y recursos</span>
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-[#10243A] font-medium truncate">{activeGuide.category}</span>
+              <span className="text-[#111a4a] font-medium truncate">{activeGuide.category}</span>
             </div>
 
-            <div className="text-xs text-[#637386] flex items-center gap-2">
-              <span className="font-semibold text-[#1769AA]">{activeGuide.category}</span>
+            <div className="text-xs text-[#5c606b] flex items-center gap-2">
+              <span className="font-semibold text-[#1e4199]">{activeGuide.category}</span>
               <span aria-hidden="true">·</span>
               <span>{activeGuide.readTime}</span>
               <span aria-hidden="true">·</span>
               <span>{activeGuide.updatedAt}</span>
             </div>
 
-            <h1 className="text-[28px] sm:text-[40px] font-extrabold text-[#10243A] leading-tight">
+            <h1 className="text-[28px] sm:text-[40px] font-semibold text-[#111a4a] leading-tight">
               {activeGuide.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#637386] leading-relaxed">
+            <p className="text-base sm:text-lg text-[#5c606b] leading-relaxed">
               {activeGuide.excerpt}
             </p>
           </div>
         </section>
 
         {/* Contenido del Artículo */}
-        <section className="py-12 md:py-16 border-b border-[#DCE4EC]">
+        <section className="py-12 md:py-16 border-b border-[#e3e4e8]">
           <div className="max-w-[1000px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 space-y-8">
               {/* Puntos clave */}
-              <div className="bg-[#F4F7FA] border border-[#DCE4EC] rounded-[12px] p-6 space-y-3">
-                <span className="text-xs font-bold text-[#1769AA] uppercase tracking-wider">
+              <div className="bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] p-6 space-y-3">
+                <span className="text-xs font-bold text-[#1e4199] uppercase tracking-wider">
                   Ideas clave de esta guía
                 </span>
                 <ul className="space-y-2.5">
                   {activeGuide.keyTakeaways.map((tk, idx) => (
-                    <li key={idx} className="text-sm text-[#10243A] flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#16A6A1] shrink-0 mt-0.5" />
+                    <li key={idx} className="text-sm text-[#111a4a] flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#167e6c] shrink-0 mt-0.5" />
                       <span>{tk}</span>
                     </li>
                   ))}
@@ -97,18 +97,18 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
               <div className="space-y-8">
                 {activeGuide.sections.map((sec, idx) => (
                   <div key={idx} className="space-y-3">
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#10243A]">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#111a4a]">
                       {sec.heading}
                     </h2>
-                    <p className="text-sm sm:text-base text-[#10243A] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#111a4a] leading-relaxed">
                       {sec.body}
                     </p>
                     {sec.bullets && (
                       <ul className="space-y-2 pt-2 pl-1">
                         {sec.bullets.map((b, i) => (
-                          <li key={i} className="text-sm text-[#637386] flex items-start gap-2.5">
-                            <span className="text-[#1769AA] font-bold">•</span>
-                            <span className="text-[#10243A]">{b}</span>
+                          <li key={i} className="text-sm text-[#5c606b] flex items-start gap-2.5">
+                            <span className="text-[#1e4199] font-bold">•</span>
+                            <span className="text-[#111a4a]">{b}</span>
                           </li>
                         ))}
                       </ul>
@@ -118,14 +118,14 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
               </div>
 
               {/* Errores comunes a evitar */}
-              <div className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 space-y-4">
+              <div className="bg-white border border-[#e3e4e8] rounded-[8px] p-6 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#C88918] uppercase tracking-wider">
                   <AlertTriangle className="w-4 h-4" />
                   <span>Errores frecuentes que debes evitar</span>
                 </div>
                 <ul className="space-y-2.5">
                   {activeGuide.commonMistakes.map((err, idx) => (
-                    <li key={idx} className="text-sm text-[#10243A] flex items-start gap-2.5">
+                    <li key={idx} className="text-sm text-[#111a4a] flex items-start gap-2.5">
                       <span className="text-[#C83C45] font-bold">×</span>
                       <span>{err}</span>
                     </li>
@@ -136,21 +136,21 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
 
             {/* Columna lateral: Checklist interactivo de la guía + CTA */}
             <div className="lg:col-span-4 space-y-6">
-              <div className="bg-[#F4F7FA] border border-[#DCE4EC] rounded-[12px] p-6 space-y-4">
+              <div className="bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#10243A] uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#111a4a] uppercase tracking-wider">
                     Checklist de Verificación
                   </span>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1769AA] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e4199] hover:underline"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>Imprimir</span>
                   </button>
                 </div>
-                <p className="text-xs text-[#637386]">
+                <p className="text-xs text-[#5c606b]">
                   Marca cada punto a medida que avances en la preparación de tu caso:
                 </p>
 
@@ -165,16 +165,16 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                         onClick={() => toggleItem(key)}
                         className={`w-full text-left p-3 rounded-[8px] border text-xs flex items-start gap-2.5 transition-colors ${
                           checked
-                            ? 'bg-white border-[#16A6A1] text-[#10243A]'
-                            : 'bg-white border-[#DCE4EC] text-[#10243A]'
+                            ? 'bg-white border-[#44b48b] text-[#111a4a]'
+                            : 'bg-white border-[#e3e4e8] text-[#111a4a]'
                         }`}
                       >
                         {checked ? (
-                          <CheckSquare className="w-4 h-4 text-[#16A6A1] shrink-0 mt-0.5" />
+                          <CheckSquare className="w-4 h-4 text-[#167e6c] shrink-0 mt-0.5" />
                         ) : (
-                          <Square className="w-4 h-4 text-[#637386] shrink-0 mt-0.5" />
+                          <Square className="w-4 h-4 text-[#5c606b] shrink-0 mt-0.5" />
                         )}
-                        <span className={checked ? 'line-through text-[#637386]' : ''}>
+                        <span className={checked ? 'line-through text-[#5c606b]' : ''}>
                           {item}
                         </span>
                       </button>
@@ -183,12 +183,12 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                 </div>
               </div>
 
-              <div className="bg-[#10243A] text-white rounded-[12px] p-6 space-y-4">
-                <span className="text-xs font-bold text-[#16A6A1] uppercase tracking-wider">
+              <div className="bg-[#111a4a] text-white rounded-[8px] p-6 space-y-4">
+                <span className="text-xs font-bold text-[#167e6c] uppercase tracking-wider">
                   ¿Necesitas apoyo en tu caso?
                 </span>
                 <h3 className="text-lg font-bold text-white">
-                  Solicita tu Orientación Inicial ($70.000 COP)
+                  Estudiar mi caso · $70.000
                 </h3>
                 <p className="text-xs text-white/80 leading-relaxed">
                   Revisamos preliminarmente tus evidencias y te entregamos la hoja de ruta exacta para tu situación.
@@ -196,7 +196,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartIntakeWithCategory('vehiculos')}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#1769AA] hover:bg-white hover:text-[#10243A] text-white text-xs font-semibold rounded-[8px] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#111a4a] hover:bg-white hover:text-[#111a4a] text-white text-xs font-semibold rounded-[8px] transition-colors"
                 >
                   <span>Evaluar mi caso ahora</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -218,25 +218,25 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
   // Vista listado "/guias"
   return (
     <div className="bg-white">
-      <section className="bg-[#F4F7FA] border-b border-[#DCE4EC] py-12 md:py-16">
+      <section className="bg-[#f6f6f8] border-b border-[#e3e4e8] py-12 md:py-16">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4">
-          <div className="text-xs font-semibold text-[#1769AA] tracking-wide">
+          <div className="text-xs font-semibold text-[#1e4199] tracking-wide">
             EDUCACIÓN Y MÉTODO PROBATORIO
           </div>
-          <h1 className="text-[32px] sm:text-[44px] font-extrabold text-[#10243A] leading-tight max-w-3xl">
+          <h1 className="text-[32px] sm:text-[44px] font-semibold text-[#111a4a] leading-tight max-w-3xl">
             Guías prácticas y recursos para personas afectadas
           </h1>
-          <p className="text-base text-[#637386] max-w-3xl leading-relaxed">
+          <p className="text-base text-[#5c606b] max-w-3xl leading-relaxed">
             Aprende qué hacer después de sufrir un daño causado por un tercero, cómo conservar tus evidencias, cómo estructurar una cronología clara y cómo entender las respuestas de una aseguradora.
           </p>
         </div>
       </section>
 
-      <section className="py-12 md:py-16 border-b border-[#DCE4EC]">
+      <section className="py-12 md:py-16 border-b border-[#e3e4e8]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
           {/* Filtro interactivo */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1.5 bg-[#F4F7FA] p-1.5 rounded-[10px] border border-[#DCE4EC]">
+            <div className="flex flex-wrap items-center gap-1.5 bg-[#f6f6f8] p-1.5 rounded-[8px] border border-[#e3e4e8]">
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -244,15 +244,15 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3.5 py-1.5 text-xs font-semibold rounded-[8px] transition-colors ${
                     categoryFilter === cat
-                      ? 'bg-[#10243A] text-white'
-                      : 'text-[#637386] hover:text-[#10243A]'
+                      ? 'bg-[#111a4a] text-white'
+                      : 'text-[#5c606b] hover:text-[#111a4a]'
                   }`}
                 >
                   {cat === 'all' ? 'Todas las guías' : cat}
                 </button>
               ))}
             </div>
-            <span className="text-xs text-[#637386] tabular-nums">
+            <span className="text-xs text-[#5c606b] tabular-nums">
               Mostrando {filteredGuides.length} guías prácticas
             </span>
           </div>
@@ -262,27 +262,27 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
             {filteredGuides.map((guide) => (
               <div
                 key={guide.slug}
-                className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 flex flex-col justify-between space-y-6 hover:border-[#1769AA] transition-colors"
+                className="bg-white border border-[#e3e4e8] rounded-[8px] p-6 flex flex-col justify-between space-y-6 hover:border-[#111a4a] transition-colors"
               >
                 <div className="space-y-3">
-                  <div className="text-xs text-[#637386] flex items-center gap-2">
-                    <span className="font-semibold text-[#1769AA]">{guide.category}</span>
+                  <div className="text-xs text-[#5c606b] flex items-center gap-2">
+                    <span className="font-semibold text-[#1e4199]">{guide.category}</span>
                     <span aria-hidden="true">·</span>
                     <span>{guide.readTime}</span>
                   </div>
 
-                  <h2 className="text-lg font-bold text-[#10243A] leading-snug">
+                  <h2 className="text-lg font-bold text-[#111a4a] leading-snug">
                     {guide.title}
                   </h2>
 
-                  <p className="text-xs text-[#637386] leading-relaxed">{guide.excerpt}</p>
+                  <p className="text-xs text-[#5c606b] leading-relaxed">{guide.excerpt}</p>
                 </div>
 
-                <div className="pt-4 border-t border-[#DCE4EC] flex items-center justify-between">
+                <div className="pt-4 border-t border-[#e3e4e8] flex items-center justify-between">
                   <button
                     type="button"
                     onClick={() => onNavigate(`/guias/${guide.slug}`)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1769AA] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1e4199] hover:underline"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>Leer guía y checklist</span>

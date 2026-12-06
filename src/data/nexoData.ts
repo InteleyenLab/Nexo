@@ -1,3 +1,4 @@
+import { FAQS } from '../../shared/faqs.js';
 export type CategoryId = 'vehiculos' | 'propiedades' | 'negocios' | 'lesiones' | 'otros';
 
 export interface DamageCategory {
@@ -108,6 +109,7 @@ export interface IntakeDraft {
   preferredChannel: 'whatsapp' | 'llamada' | 'correo';
   preferredSchedule: 'manana' | 'tarde' | 'flexible';
   privacyConsent: boolean;
+  sensitiveDataConsent?: boolean;
 }
 
 export interface IntakeSubmission extends IntakeDraft {
@@ -417,7 +419,7 @@ export const DAMAGE_CATEGORIES: DamageCategory[] = [
       {
         question: '¿Qué pasa si ya presenté una reclamación por mi cuenta y me pidieron más documentos?',
         answer:
-          'Podemos revisar en una Orientación Inicial la comunicación que te envió la aseguradora, explicarte en lenguaje sencillo qué te están solicitando y ayudarte a organizar una respuesta estructurada.'
+          'Podemos revisar en el estudio inicial la comunicación que te envió la aseguradora, explicarte en lenguaje sencillo qué te están solicitando y ayudarte a organizar una respuesta estructurada.'
       }
     ],
     whatsappPreFill:
@@ -429,130 +431,129 @@ export const SERVICES_DATA: ServiceOffering[] = [
   {
     id: 'orientacion',
     slug: 'orientacion',
-    code: 'SERVICIO A',
-    title: 'Orientación Inicial',
-    tagline: 'Claridad inmediata sobre tu caso, documentos clave y ruta de reclamación.',
-    priceLabel: 'COP $70.000',
-    priceSubtext: 'Tarifa única de referencia por sesión de evaluación y hoja de ruta.',
+    code: 'SERVICIO 1',
+    title: 'Estudio inicial del caso',
+    tagline: 'En 45 minutos sabes si tu caso es viable, qué pruebas te faltan y qué sigue.',
+    priceLabel: '$70.000 COP',
+    priceSubtext: 'Valor de la sesión de 45 minutos. Cubre el análisis aunque el caso no resulte viable.',
     summary:
-      'Una sesión estructurada de revisión preliminar para escuchar tu caso, analizar los hechos disponibles, identificar qué documentos y evidencias necesitas reunir, explicarte en lenguaje claro las rutas posibles ante la aseguradora y definir tus próximos pasos con total transparencia.',
+      'Una sesión virtual de 45 minutos en la que nos presentas tu caso, revisamos las pruebas que tienes y tomamos una decisión: si el caso es viable, te explicamos cómo seguir y, si quieres que lo gestionemos, firmamos un contrato digital de acompañamiento. Si no es viable, te lo decimos con claridad, no tomamos el caso y el estudio queda cubierto por los $70.000, sin cobros adicionales.',
     idealFor: [
-      'Personas que acaban de sufrir un daño por un tercero y no saben por dónde empezar ni a quién acudir.',
-      'Afectados que quieren saber si sus evidencias actuales son suficientes antes de radicar una solicitud incompleta.',
-      'Quienes recibieron una carta de requerimientos o una respuesta confusa de una aseguradora y desean entenderla.',
-      'Clientes que desean presentar la reclamación por su cuenta pero con una guía técnica y checklist claro.'
+      'Quien acaba de sufrir un daño y no sabe por dónde empezar.',
+      'Quien quiere saber si sus pruebas alcanzan antes de radicar.',
+      'Quien recibió una carta o una oferta de la aseguradora y no la entiende.',
+      'Quien prefiere reclamar por su cuenta, pero con una guía clara.'
     ],
     includes: [
-      'Sesión personalizada de escucha y análisis preliminar de los hechos (45 a 60 minutos).',
-      'Evaluación inicial del material probatorio con el que cuentas actualmente.',
-      'Identificación precisa de los documentos, cotizaciones o informes que hacen falta.',
-      'Explicación en lenguaje sencillo de las etapas, canales y tiempos habituales de la aseguradora.',
-      'Entrega de tu Hoja de Ruta y Checklist Documental personalizado por categoría de daño.',
-      'Recomendación honesta sobre si conviene gestionar directamente, contratar acompañamiento o acudir a un abogado/perito.'
+      'Sesión virtual de 45 minutos para presentar tu caso.',
+      'Revisión de las pruebas que tienes hoy (fotos, videos, cotizaciones, comunicaciones).',
+      'Lista de las pruebas que faltan y cómo conseguirlas.',
+      'Explicación sencilla de cómo funciona la reclamación ante la aseguradora.',
+      'Decisión sobre la viabilidad del caso: si se acepta, se define el alcance y se firma contrato digital; si no, cerramos en esa misma sesión.',
+      'Recomendación honesta: reclamar por tu cuenta, contratar acompañamiento o acudir a un abogado o perito.'
     ],
     excludes: [
-      'No incluye la redacción ni radicación formal del expediente completo en nombre del cliente (corresponde al Servicio B).',
-      'No incluye peritajes técnicos, avalúos mecánicos ni dictámenes de ingeniería.',
-      'No constituye representación judicial ni garantía de que la aseguradora aprobará el pago.'
+      'Redacción y radicación de la reclamación (es el Servicio 2).',
+      'Peritajes, avalúos o dictámenes de ingeniería.',
+      'Representación judicial ni garantía de pago por parte de la aseguradora.'
     ],
     deliverables: [
-      'Diagnóstico preliminar de viabilidad documental del caso.',
-      'Checklist personalizado de evidencias y soportes requeridos según el tipo de daño.',
-      'Guía de orden cronológico para estructurar la narración de los hechos.',
-      'Propuesta transparente de Servicio B (Acompañamiento) en caso de que el cliente desee delegar la organización y seguimiento.'
+      'Decisión de viabilidad.',
+      'Lista personalizada de pruebas.',
+      'Guía para escribir la cronología de los hechos.',
+      'Propuesta de acompañamiento por escrito, si el caso es viable y la quieres.'
     ],
     clientRequirements: [
-      'Relato honesto y cronológico de lo ocurrido.',
-      'Información básica disponible sobre la fecha, lugar y tercero involucrado.',
-      'Disposición para reunir las cotizaciones o soportes técnicos que se identifiquen en la sesión.'
+      'Un relato honesto de lo ocurrido.',
+      'Las fotos, videos y datos que tengas.',
+      'Disposición para conseguir las cotizaciones o certificaciones que se identifiquen.'
     ],
     workStages: [
       {
         step: '01',
-        title: 'Recepción de Ficha Inicial',
-        description: 'Completas el formulario en 3 pasos sin enviar documentos sensibles para conocer el contexto básico.'
+        title: 'Cuéntanos tu caso',
+        description: 'Completas el formulario en 3 pasos, sin enviar documentos sensibles.'
       },
       {
         step: '02',
-        title: 'Agendamiento y Confirmación',
-        description: 'Confirmamos horario de la sesión y validamos el pago transparente de la tarifa de orientación ($70.000 COP).'
+        title: 'Agenda y pago',
+        description: 'Confirmamos la hora de la sesión y el pago del estudio ($70.000).'
       },
       {
         step: '03',
-        title: 'Sesión de Diagnóstico y Método',
-        description: 'Revisamos detalladamente tu situación, resolvemos tus dudas y evaluamos qué tan sólida está tu evidencia.'
+        title: 'Sesión de 45 minutos',
+        description: 'Revisamos los hechos y tus pruebas y resolvemos tus dudas.'
       },
       {
         step: '04',
-        title: 'Entrega de Hoja de Ruta y Checklist',
-        description: 'Recibes por escrito el listado ordenado de soportes a reunir y los pasos concretos que puedes seguir.'
+        title: 'Decisión',
+        description: 'Si el caso es viable, definimos el alcance y firmamos contrato digital. Si no lo es, cerramos el caso en la misma sesión.'
       }
     ],
-    ctaLabel: 'Solicitar Orientación Inicial ($70.000 COP)'
+    ctaLabel: 'Estudiar mi caso · $70.000'
   },
   {
     id: 'acompanamiento',
     slug: 'acompanamiento',
-    code: 'SERVICIO B',
-    title: 'Acompañamiento y Gestión de Reclamación',
-    tagline: 'Estructuración de tu expediente, organización probatoria y seguimiento continuo.',
-    priceLabel: 'Según alcance y complejidad',
-    priceSubtext: 'Tarifa fija acordada por escrito tras evaluación preliminar (condiciones transparentes).',
+    code: 'SERVICIO 2',
+    title: 'Acompañamiento y gestión de tu reclamación',
+    tagline: 'Pruebas en orden, reclamación presentada y seguimiento hasta el cierre.',
+    priceLabel: 'Valor según el caso',
+    priceSubtext: 'Se acuerda por escrito en el contrato digital, después del estudio inicial.',
     summary:
-      'Servicio integral contratado para acompañarte durante todo el proceso administrativo de la reclamación: organizamos cronológicamente las evidencias, estructuramos el expediente técnico-documental, apoyamos la formulación y presentación de la reclamación, hacemos seguimiento disciplinado y te explicamos cada comunicación u oferta recibida.',
+      'Si tu caso es viable, firmamos un contrato digital y nos encargamos de la gestión administrativa: ordenamos las pruebas, preparamos y presentamos la reclamación según lo contratado, hacemos seguimiento y te explicamos cada respuesta u oferta.',
     idealFor: [
-      'Personas o comercios que cuentan con un caso viable y prefieren ahorrar tiempo y desgaste administrativo.',
-      'Afectados que desean presentar un expediente sólido, ordenado y bien sustentado desde la primera radicación.',
-      'Casos con múltiples cotizaciones, facturas o comunicaciones que requieren seguimiento riguroso y método.',
-      'Clientes que valoran tener un aliado técnico que les traduzca cada respuesta de la aseguradora sin falsas promesas.'
+      'Quien ya hizo el estudio inicial, tiene un caso viable y prefiere delegar la gestión.',
+      'Casos con varias cotizaciones, facturas o comunicaciones que exigen seguimiento ordenado.',
+      'Quien quiere presentar una reclamación completa desde la primera radicación.'
     ],
     includes: [
-      'Estructuración cronológica completa de los hechos y organización técnica del expediente documental.',
-      'Revisión formal de cotizaciones, facturas y soportes para verificar que cumplan los estándares habituales.',
-      'Apoyo en la preparación y presentación de la solicitud de reclamación conforme al alcance contratado.',
-      'Control y seguimiento periódico del estado del trámite, radicados, fechas y tareas pendientes.',
-      'Traducción clara de requerimientos adicionales, cartas de objeción o propuestas de indemnización de la aseguradora.',
-      'Orientación sobre próximos pasos o conexión con aliados técnicos/jurídicos independientes cuando el caso lo exija.'
+      'Cronología y expediente organizados.',
+      'Revisión de cotizaciones y certificaciones.',
+      'Preparación y presentación de la reclamación según lo contratado.',
+      'Seguimiento de radicados, fechas y pendientes.',
+      'Explicación de requerimientos, objeciones y ofertas.',
+      'Conexión con abogados, peritos o ingenieros cuando el caso lo exija.'
     ],
     excludes: [
-      'No incluye representación judicial en demandas ni actuaciones reservadas por ley a abogados en ejercicio.',
-      'No garantiza un resultado favorable, monto específico ni plazo de desembolso (decisiones que dependen de la aseguradora y la evidencia).',
-      'No cubre costos de terceros externos como talleres, peritos avaluadores o certificados oficiales.'
+      'Representación judicial ni actuaciones reservadas a abogados.',
+      'Garantía de resultado, monto o plazo (dependen de la aseguradora y de las pruebas).',
+      'Costos de terceros (talleres, peritos, ingenieros, certificados).'
     ],
     deliverables: [
-      'Contrato escrito con alcance, exclusiones, honorarios y autorizaciones claramente estipulados.',
-      'Expediente de reclamación estructurado, numerado y con relación probatoria completa.',
-      'Bitácora de seguimiento y reportes claros de cada avance o novedad externa.',
-      'Informe de cierre administrativo con el resultado final y archivo organizado para el cliente.'
+      'Contrato digital con alcance, exclusiones, honorarios y autorizaciones.',
+      'Expediente numerado con índice de pruebas.',
+      'Reportes de avance.',
+      'Informe de cierre y archivo del caso.'
     ],
     clientRequirements: [
-      'Haber realizado la evaluación preliminar u Orientación Inicial para confirmar que el caso es documentalmente viable.',
-      'Suscribir el contrato de prestación de servicios, consentimiento de datos y autorizaciones necesarias.',
-      'Colaborar oportunamente con la entrega de documentos veraces, facturas y cotizaciones reales.'
+      'Haber hecho el estudio inicial y que el caso sea viable.',
+      'Firmar el contrato digital y la autorización de datos.',
+      'Entregar documentos y cotizaciones reales a tiempo.'
     ],
     workStages: [
       {
         step: '01',
-        title: 'Formalización y Alcance por Escrito',
-        description: 'Definimos por escrito el contrato, honorarios transparentes, límites del servicio y autorizaciones.'
+        title: 'Contrato digital',
+        description: 'Alcance, honorarios, límites y autorizaciones por escrito.'
       },
       {
         step: '02',
-        title: 'Estructuración del Expediente Probatorio',
-        description: 'Ordenamos fotografías, cronología del evento, cotizaciones y soportes bajo un estándar claro y verificable.'
+        title: 'Expediente de pruebas',
+        description: 'Fotos, videos, cronología, cotizaciones y certificaciones organizadas.'
       },
       {
         step: '03',
-        title: 'Presentación y Seguimiento Disciplinado',
-        description: 'Acompañamos la radicación y registramos cada gestión, fecha y requerimiento sin dejar tareas al azar.'
+        title: 'Presentación y seguimiento',
+        description: 'Radicamos y registramos cada gestión y cada fecha.'
       },
       {
         step: '04',
-        title: 'Análisis de Respuesta y Cierre',
-        description: 'Te explicamos las respuestas u ofertas recibidas para que tomes decisiones informadas hasta el cierre.'
+        title: 'Respuesta y cierre',
+        description: 'Te explicamos la respuesta u oferta para que decidas con información.'
       }
     ],
-    ctaLabel: 'Evaluar mi caso para Acompañamiento'
+    ctaLabel: 'Quiero que gestionen mi caso'
   }
 ];
 
@@ -571,7 +572,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     title: 'Evaluación preliminar',
     shortDesc: 'Revisamos el tipo de daño, la información disponible y si es viable avanzar.',
     detailedDesc:
-      'Analizamos preliminarmente si el evento involucra la posible responsabilidad de un tercero, qué evidencias existen y cuál es el camino más honesto: iniciar con una Orientación Inicial, pedir datos faltantes o indicarte si requiere un abogado desde el inicio.',
+      'Analizamos preliminarmente si el evento involucra la posible responsabilidad de un tercero, qué evidencias existen y cuál es el camino más honesto: iniciar con el estudio inicial, pedir datos faltantes o indicarte si requiere un abogado desde el inicio.',
     clientAction: 'Confirmar datos básicos en la primera conversación.',
     nexoOutput: 'Clasificación inicial del caso y recomendación transparente.'
   },
@@ -580,7 +581,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     title: 'Orientación y propuesta',
     shortDesc: 'Explicamos la ruta, el alcance del servicio, las tarifas y los límites reales.',
     detailedDesc:
-      'En la Orientación Inicial ($70.000 COP) desglosamos qué documentos necesitas, cómo funciona el trámite ante la aseguradora y qué expectativas son realistas. Si deseas que te acompañemos en toda la gestión, te presentamos una propuesta clara del Servicio B.',
+      'En el estudio inicial (45 min · $70.000) desglosamos qué documentos necesitas, cómo funciona el trámite ante la aseguradora y qué expectativas son realistas. Si deseas que te acompañemos en toda la gestión, te presentamos una propuesta escrita de acompañamiento.',
     clientAction: 'Participar en la sesión de orientación y resolver dudas.',
     nexoOutput: 'Hoja de ruta documental, checklist y propuesta escrita si aplica.'
   },
@@ -634,7 +635,7 @@ export const ILLUSTRATIVE_CASES: IllustrativeCase[] = [
     documentaryChallenge:
       'El afectado temía que la aseguradora del tercero rechazara su solicitud por no tener croquis policial y no sabía cómo presentar formalmente los costos de latonería, pintura y repuestos.',
     nexoIntervention: [
-      'En la Orientación Inicial se verificó que las fotografías mostraban claramente placas, posición previa de los vehículos y señalización de la vía.',
+      'En el estudio inicial se verificó que las fotografías mostraban claramente placas, posición previa de los vehículos y señalización de la vía.',
       'Se estructuró una línea de tiempo precisa del suceso junto con la transcripción y respaldo de la declaración del asegurado responsable.',
       'Se estandarizó la cotización con un taller formal, separando mano de obra, materiales de pintura y piezas originales con referencia exacta.'
     ],
@@ -819,61 +820,4 @@ export const EDUCATIONAL_GUIDES: EducationalGuide[] = [
   }
 ];
 
-export const FAQ_ITEMS: FAQItem[] = [
-  {
-    id: 'faq-1',
-    category: 'general',
-    question: '¿Qué tipos de casos revisa NEXO Reclamaciones?',
-    answer:
-      'Revisamos casos de personas naturales y pequeños negocios que han sufrido daños causados por un tercero (en vehículos y motocicletas, viviendas e inmuebles, locales comerciales/activos y orientación documental inicial en lesiones personales) cuando dichos daños podrían estar amparados por una póliza de responsabilidad civil u otro seguro aplicable. Cada caso requiere una evaluación preliminar.'
-  },
-  {
-    id: 'faq-2',
-    category: 'alcance',
-    question: '¿Contratar la orientación o el acompañamiento garantiza que la aseguradora me pagará?',
-    answer:
-      'No. Ningún servicio serio y ético puede garantizar una indemnización, un monto específico ni un plazo de pago. El resultado de una reclamación depende de los hechos reales, la responsabilidad demostrable del tercero, las condiciones y coberturas de la póliza y la solidez de la evidencia. Nuestra promesa es brindarte claridad, método, orden probatorio y acompañamiento profesional.'
-  },
-  {
-    id: 'faq-3',
-    category: 'honorarios',
-    question: '¿Cuánto cuesta el servicio de NEXO Reclamaciones?',
-    answer:
-      'Contamos con dos modalidades claras: 1) El Servicio A (Orientación Inicial) tiene una tarifa de referencia transparente de COP $70.000 e incluye la sesión de evaluación preliminar, explicación de rutas y checklist documental personalizado. 2) El Servicio B (Acompañamiento y Gestión) se cotiza mediante tarifa fija o condiciones acordadas por escrito según la complejidad y alcance del caso, una vez validada su viabilidad.'
-  },
-  {
-    id: 'faq-4',
-    category: 'legal',
-    question: '¿NEXO Reclamaciones es un despacho de abogados o una aseguradora?',
-    answer:
-      'No somos una aseguradora ni un bufete de litigio judicial. Somos un servicio especializado de orientación técnica, organización probatoria y acompañamiento administrativo en reclamaciones. Cuando un caso requiere representación judicial, demandas, conciliación en derecho o asesoría jurídica reservada por ley a abogados titulados, te lo informamos con transparencia y te orientamos para acudir al profesional habilitado.'
-  },
-  {
-    id: 'faq-5',
-    category: 'documentos',
-    question: '¿Qué documentos debo tener listos para solicitar la Orientación Inicial?',
-    answer:
-      'Para la primera sesión no necesitas tener el expediente completo. Basta con que nos cuentes qué ocurrió, la fecha y lugar aproximados, y tengas a mano las fotos o comunicaciones que hayas reunido hasta el momento. Precisamente en la Orientación Inicial identificaremos qué documentos te faltan y cómo conseguirlos.'
-  },
-  {
-    id: 'faq-6',
-    category: 'general',
-    question: '¿Qué pasa si ya presenté una reclamación por mi cuenta y me pidieron más papeles o me respondieron?',
-    answer:
-      'También podemos ayudarte. Revisamos la solicitud que radicaste y la respuesta o carta emitida por la aseguradora, te explicamos en lenguaje claro qué significa cada punto y te orientamos sobre cómo organizar los soportes pendientes o evaluar una oferta recibida.'
-  },
-  {
-    id: 'faq-7',
-    category: 'general',
-    question: '¿Qué pasa si sufrí un daño pero no conozco cuál es la aseguradora del tercero?',
-    answer:
-      'En la evaluación preliminar revisamos qué datos tienes del tercero responsable (placa, nombre, empresa contratista, administración o informe de tránsito) para orientarte sobre las vías legítimas de contacto e identificación de posibles coberturas.'
-  },
-  {
-    id: 'faq-8',
-    category: 'documentos',
-    question: '¿Cómo protegen mi información personal y mis documentos?',
-    answer:
-      'Aplicamos el principio de minimización de datos conforme a la Ley 1581 de protección de datos personales: en nuestros formularios web abiertos nunca solicitamos cédulas, historias clínicas ni documentos sensibles. Los soportes del expediente solo se reciben posteriormente por canales seguros, bajo consentimiento informado y con acceso restringido.'
-  }
-];
+export const FAQ_ITEMS: FAQItem[] = FAQS as FAQItem[];

@@ -15,6 +15,8 @@ import {
   IntakeSubmission,
   buildWhatsAppUrl
 } from '../data/nexoData';
+import { AppLink, GENERAL_WHATSAPP_MESSAGE, STUDY_CTA_LABEL } from './ui';
+import { formatSubmittedAt } from './IntakeWizard';
 
 interface LayoutProps {
   currentPath: string;
@@ -41,7 +43,8 @@ export const Layout: React.FC<LayoutProps> = ({
     { label: 'Qué reclamamos', path: '/que-reclamamos' },
     { label: 'Servicios', path: '/servicios' },
     { label: 'Cómo funciona', path: '/como-funciona' },
-    { label: 'Guías', path: '/guias' }
+    { label: 'Guías', path: '/guias' },
+    { label: 'Sobre NEXO', path: '/sobre-nosotros' }
   ];
 
   // Contextual WhatsApp message according to current page
@@ -52,367 +55,270 @@ export const Layout: React.FC<LayoutProps> = ({
       if (cat) return cat.whatsappPreFill;
     }
     if (currentPath === '/servicios/orientacion') {
-      return 'Hola NEXO Reclamaciones, deseo agendar una Orientación Inicial ($70.000 COP) para revisar mi caso.';
+      return 'Hola, NEXO Reclamaciones. Quiero agendar el estudio inicial de 45 minutos para revisar mi caso.';
     }
     if (currentPath === '/servicios/acompanamiento') {
-      return 'Hola NEXO Reclamaciones, me interesa evaluar mi caso para el servicio de Acompañamiento y Gestión.';
+      return 'Hola, NEXO Reclamaciones. Quiero saber si pueden gestionar mi reclamación.';
     }
-    return 'Hola NEXO Reclamaciones, sufrí un daño causado por un tercero y deseo solicitar orientación profesional.';
+    return GENERAL_WHATSAPP_MESSAGE;
   };
 
+  const isActivePath = (path: string) =>
+    path === '/' ? currentPath === '/' : currentPath.startsWith(path);
+
+  const footerLink = (to: string, label: string) => (
+    <li key={to}>
+      <AppLink to={to} onNavigate={onNavigate} className="hover:text-white hover:underline transition-colors">
+        {label}
+      </AppLink>
+    </li>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#10243A]">
-      {/* TOP BAR CONTRACT: 1 row, 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#DCE4EC]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand Wordmark / Logo */}
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('/');
+    <div className="min-h-screen flex flex-col bg-white text-[#111a4a] pb-[72px] lg:pb-0">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-[#111a4a] focus:rounded-[8px] focus:shadow"
+      >
+        Saltar al contenido
+      </a>
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#e3e4e8]">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 md:h-18 flex items-center justify-between gap-6">
+          <AppLink
+            to="/"
+            onNavigate={(path) => {
+              onNavigate(path);
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus:outline-none group"
-            aria-label="NEXO Reclamaciones - Ir al inicio"
+            className="flex items-center shrink-0"
+            aria-label="NEXO Reclamaciones: ir al inicio"
           >
             <img
               src="/assets/aistudio/NEXO_logo_v1.1_9589b3fe.svg"
-              alt="NEXO Reclamaciones"
+              alt=""
               referrerPolicy="no-referrer"
-              className="h-9 md:h-10 w-auto object-contain"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
+              className="h-8 md:h-10 w-auto object-contain"
+              width={140}
+              height={40}
             />
-            <span className="sr-only">NEXO Reclamaciones</span>
-          </button>
+          </AppLink>
 
-          {/* Zone 2: 5 concise single-line text navigation links */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#637386]">
+          <nav aria-label="Principal" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#3b3e47]">
             {navItems.map((item) => {
-              const isActive =
-                item.path === '/'
-                  ? currentPath === '/'
-                  : currentPath.startsWith(item.path);
+              const active = isActivePath(item.path);
               return (
-                <button
+                <AppLink
                   key={item.path}
-                  type="button"
-                  onClick={() => onNavigate(item.path)}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                    isActive
-                      ? 'text-[#10243A] font-semibold border-[#1769AA]'
-                      : 'border-transparent hover:text-[#10243A] hover:border-[#DCE4EC]'
+                  to={item.path}
+                  onNavigate={onNavigate}
+                  aria-current={active ? 'page' : undefined}
+                  className={`py-1 whitespace-nowrap border-b-2 transition-colors ${
+                    active
+                      ? 'text-[#111a4a] font-semibold border-[#111a4a]'
+                      : 'border-transparent hover:text-[#111a4a] hover:border-[#e3e4e8]'
                   }`}
                 >
                   {item.label}
-                </button>
+                </AppLink>
               );
             })}
           </nav>
 
-          {/* Zone 3: 1 Primary Action (+ Mobile menu button on small screens) */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onOpenIntakeModal}
-              className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#1769AA] hover:bg-[#10243A] rounded-[10px] transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-white bg-[#111a4a] hover:bg-[#0b1236] rounded-[8px] transition-colors whitespace-nowrap"
             >
-              Solicitar orientación
+              {STUDY_CTA_LABEL}
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] border border-[#DCE4EC]"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-[#111a4a] hover:bg-[#f6f6f8] rounded-[8px] border border-[#e3e4e8]"
               aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div id="mobile-navigation" className="lg:hidden bg-white border-b border-[#DCE4EC] px-4 pt-3 pb-5 space-y-2">
-            {navItems.map((item) => {
-              const isActive =
-                item.path === '/'
-                  ? currentPath === '/'
-                  : currentPath.startsWith(item.path);
-              return (
-                <button
-                  key={item.path}
-                  type="button"
-                  onClick={() => {
-                    onNavigate(item.path);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2.5 rounded-[8px] text-sm font-medium flex items-center justify-between ${
-                    isActive
-                      ? 'bg-[#F4F7FA] text-[#10243A] font-semibold'
-                      : 'text-[#637386] hover:bg-[#F4F7FA] hover:text-[#10243A]'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <ChevronRight className="w-4 h-4 text-[#637386]" />
-                </button>
-              );
-            })}
-            <div className="pt-2 border-t border-[#DCE4EC] flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate('/preguntas-frecuentes');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-left px-3 py-2 text-xs font-medium text-[#637386] hover:text-[#10243A]"
-              >
-                Preguntas frecuentes
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onNavigate('/contacto');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-left px-3 py-2 text-xs font-medium text-[#637386] hover:text-[#10243A]"
-              >
-                Contacto directo
-              </button>
-            </div>
-          </div>
+          <nav id="mobile-navigation" aria-label="Menú móvil" className="lg:hidden bg-white border-b border-[#e3e4e8] px-4 pt-3 pb-5">
+            <ul className="space-y-1">
+              {[...navItems, { label: 'Preguntas frecuentes', path: '/preguntas-frecuentes' }, { label: 'Contacto', path: '/contacto' }].map((item) => {
+                const active = isActivePath(item.path);
+                return (
+                  <li key={item.path}>
+                    <AppLink
+                      to={item.path}
+                      onNavigate={(path) => {
+                        onNavigate(path);
+                        setMobileMenuOpen(false);
+                      }}
+                      aria-current={active ? 'page' : undefined}
+                      className={`w-full px-3 py-3 rounded-[8px] text-base font-medium flex items-center justify-between ${
+                        active ? 'bg-[#f6f6f8] text-[#111a4a] font-semibold' : 'text-[#3b3e47] hover:bg-[#f6f6f8] hover:text-[#111a4a]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight className="w-4 h-4 text-[#5c606b]" aria-hidden="true" />
+                    </AppLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
         )}
       </header>
 
-      {/* Sub-barra discreta si el usuario ya tiene solicitudes registradas en la sesión */}
       {submittedCases.length > 0 && (
-        <div className="bg-[#F4F7FA] border-b border-[#DCE4EC]">
+        <div className="bg-[#f6f6f8] border-b border-[#e3e4e8]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-2 text-[#10243A]">
-              <FolderCheck className="w-4 h-4 text-[#16A6A1] shrink-0" />
+            <div className="flex items-center gap-2 text-[#111a4a]">
+              <FolderCheck className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
               <span>
-                Tienes <strong className="tabular-nums">{submittedCases.length}</strong>{' '}
-                {submittedCases.length === 1 ? 'caso registrado' : 'casos registrados'} en esta sesión
-                ({submittedCases[0].referenceCode}).
+                Enviaste <strong className="tabular-nums">{submittedCases.length}</strong>{' '}
+                {submittedCases.length === 1 ? 'caso' : 'casos'} ({submittedCases[0].referenceCode}).
               </span>
             </div>
             <button
               type="button"
               onClick={() => setCasesDrawerOpen(true)}
-              className="font-semibold text-[#1769AA] hover:underline whitespace-nowrap shrink-0"
+              className="font-semibold text-[#1e4199] hover:underline whitespace-nowrap shrink-0"
             >
-              Ver mis solicitudes →
+              Ver mis solicitudes
             </button>
           </div>
         </div>
       )}
 
-      {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      <main id="contenido" className="flex-1">{children}</main>
 
-      {/* Quiet & Trustworthy Institutional Footer */}
-      <footer className="bg-[#10243A] text-white border-t border-[#10243A]">
+      <footer className="bg-[#111a4a] text-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 md:py-16">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
-            {/* Col 1: Brand & Defensible Promise */}
             <div className="md:col-span-4 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-white p-2 rounded-[10px] inline-flex items-center">
-                  <img
-                    src="/assets/aistudio/NEXO_logo_v1.1_9589b3fe.svg"
-                    alt="NEXO Reclamaciones"
-                    referrerPolicy="no-referrer"
-                    className="h-7 w-auto object-contain"
-                  />
-                </div>
+              <div className="bg-white p-2 rounded-[8px] inline-flex items-center">
+                <img
+                  src="/assets/aistudio/NEXO_logo_v1.1_9589b3fe.svg"
+                  alt="NEXO Reclamaciones"
+                  referrerPolicy="no-referrer"
+                  className="h-7 w-auto object-contain"
+                  loading="lazy"
+                />
               </div>
               <p className="text-sm text-white/80 leading-relaxed">
-                Servicio especializado de orientación técnica, estructuración probatoria y acompañamiento en reclamaciones de daños causados por terceros ante aseguradoras.
+                Orientación técnica, pruebas en orden y acompañamiento para reclamar ante aseguradoras los
+                daños causados por terceros. No somos aseguradora ni firma de abogados. Atención virtual en
+                toda Colombia.
               </p>
-              <div className="text-xs text-white/65 pt-1">
-                <span>Orientación</span>
-                <span aria-hidden="true"> · </span>
-                <span>Orden Documental</span>
-                <span aria-hidden="true"> · </span>
-                <span>Acompañamiento Transparente</span>
-              </div>
+              <a
+                href={buildWhatsAppUrl(GENERAL_WHATSAPP_MESSAGE)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline"
+              >
+                <MessageSquare className="w-4 h-4 text-[#167e6c]" aria-hidden="true" />
+                Escribir por WhatsApp
+              </a>
             </div>
 
-            {/* Col 2: Qué reclamamos */}
-            <div className="md:col-span-3 space-y-3">
-              <h4 className="text-xs font-bold tracking-wider text-white/90 uppercase">
-                Qué reclamamos
-              </h4>
-              <ul className="space-y-2 text-sm text-white/75">
-                {DAMAGE_CATEGORIES.map((cat) => (
-                  <li key={cat.id}>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/que-reclamamos/${cat.slug}`)}
-                      className="hover:text-white transition-colors text-left"
-                    >
-                      {cat.shortTitle}
-                    </button>
-                  </li>
-                ))}
+            <nav aria-label="Qué reclamamos" className="md:col-span-3 space-y-3">
+              <h2 className="text-xs font-bold tracking-wider text-white/90 uppercase">Qué reclamamos</h2>
+              <ul className="space-y-2 text-sm text-white/80">
+                {DAMAGE_CATEGORIES.map((cat) => footerLink(`/que-reclamamos/${cat.slug}`, cat.shortTitle))}
               </ul>
-            </div>
+            </nav>
 
-            {/* Col 3: Servicios y Proceso */}
-            <div className="md:col-span-3 space-y-3">
-              <h4 className="text-xs font-bold tracking-wider text-white/90 uppercase">
-                Servicios y recursos
-              </h4>
-              <ul className="space-y-2 text-sm text-white/75">
-                <li>
-                  <a
-                    href="/servicios/orientacion"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/servicios/orientacion'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Servicio A: Orientación Inicial ($70.000 COP)
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/servicios/acompanamiento"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/servicios/acompanamiento'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Servicio B: Acompañamiento y Gestión
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/como-funciona"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/como-funciona'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Cómo funciona (Flujo de 7 etapas)
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/guias"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/guias'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Guías y checklists descargables
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/preguntas-frecuentes"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/preguntas-frecuentes'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Preguntas frecuentes (FAQs)
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/contacto"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/contacto'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Canales de contacto
-                  </a>
-                </li>
+            <nav aria-label="Servicios y recursos" className="md:col-span-3 space-y-3">
+              <h2 className="text-xs font-bold tracking-wider text-white/90 uppercase">Servicios y recursos</h2>
+              <ul className="space-y-2 text-sm text-white/80">
+                {footerLink('/servicios/orientacion', 'Estudio inicial (45 min · $70.000)')}
+                {footerLink('/servicios/acompanamiento', 'Acompañamiento y gestión')}
+                {footerLink('/como-funciona', 'Cómo funciona')}
+                {footerLink('/guias', 'Guías y listas de chequeo')}
+                {footerLink('/preguntas-frecuentes', 'Preguntas frecuentes')}
+                {footerLink('/contacto', 'Contacto')}
+                {footerLink('/sobre-nosotros', 'Sobre NEXO')}
               </ul>
-            </div>
+            </nav>
 
-            {/* Col 4: Marco Legal & Privacidad */}
-            <div className="md:col-span-2 space-y-3">
-              <h4 className="text-xs font-bold tracking-wider text-white/90 uppercase">
-                Legal y Privacidad
-              </h4>
-              <ul className="space-y-2 text-sm text-white/75">
-                <li>
-                  <a
-                    href="/sobre-nosotros"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/sobre-nosotros'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Sobre NEXO
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/politica-de-privacidad"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/politica-de-privacidad'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Política de privacidad
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/tratamiento-de-datos"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/tratamiento-de-datos'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Tratamiento de datos (Ley 1581)
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/terminos-y-condiciones"
-                    onClick={(e) => { e.preventDefault(); onNavigate('/terminos-y-condiciones'); }}
-                    className="hover:text-white transition-colors text-left"
-                  >
-                    Términos y alcance del servicio
-                  </a>
-                </li>
+            <nav aria-label="Legal y privacidad" className="md:col-span-2 space-y-3">
+              <h2 className="text-xs font-bold tracking-wider text-white/90 uppercase">Legal y privacidad</h2>
+              <ul className="space-y-2 text-sm text-white/80">
+                {footerLink('/politica-de-privacidad', 'Política de privacidad')}
+                {footerLink('/tratamiento-de-datos', 'Tratamiento de datos (Ley 1581 de 2012)')}
+                {footerLink('/terminos-y-condiciones', 'Términos y condiciones')}
               </ul>
-            </div>
+            </nav>
           </div>
 
-          {/* Nota de alcance legal y transparencia */}
-          <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-white/65">
+          <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-white/75">
             <p className="max-w-3xl leading-relaxed">
-              <strong className="text-white/90">Aviso de transparencia y alcance:</strong> NEXO Reclamaciones presta servicios de orientación técnica, estructuración documental y acompañamiento administrativo. No somos una compañía de seguros ni garantizamos resultados o montos de indemnización, los cuales dependen de los hechos, responsabilidad demostrable, cobertura de la póliza y soportes. Las actuaciones reservadas por ley a abogados titulados son derivadas a profesionales independientes habilitados.
+              NEXO Reclamaciones no es una aseguradora ni una firma de abogados. No garantizamos
+              indemnizaciones, montos ni plazos. Las actuaciones reservadas por ley se derivan a abogados
+              habilitados.
             </p>
-            <div className="shrink-0 text-white/60 tabular-nums">
-              © {new Date().getFullYear()} NEXO Reclamaciones
-            </div>
+            <div className="shrink-0 tabular-nums">© {new Date().getFullYear()} NEXO Reclamaciones</div>
           </div>
         </div>
       </footer>
 
-      {/* Botón flotante de WhatsApp discreto y contextual */}
-      <div className="fixed bottom-5 right-5 z-30">
+      {/* WhatsApp flotante (escritorio) */}
+      <a
+        href={buildWhatsAppUrl(getContextualWhatsAppMessage())}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escribir a NEXO Reclamaciones por WhatsApp (se abre en una pestaña nueva)"
+        className="hidden lg:inline-flex fixed bottom-5 right-5 z-30 items-center gap-2.5 px-4 py-3 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] shadow-[var(--shadow-card)] border border-white/15 transition-colors"
+      >
+        <MessageSquare className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
+        <span>WhatsApp</span>
+      </a>
+
+      {/* Barra fija móvil */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#111a4a] border-t border-white/10 px-3 py-2.5 flex items-center gap-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          onClick={onOpenIntakeModal}
+          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px]"
+        >
+          {STUDY_CTA_LABEL}
+        </button>
         <a
           href={buildWhatsAppUrl(getContextualWhatsAppMessage())}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Iniciar conversación por WhatsApp con NEXO Reclamaciones"
-          className="inline-flex items-center gap-2.5 px-4 py-3 bg-[#10243A] hover:bg-[#1769AA] text-white text-xs sm:text-sm font-semibold rounded-[12px] shadow-md border border-white/15 transition-colors"
+          aria-label="Escribir por WhatsApp (se abre en una pestaña nueva)"
+          className="inline-flex items-center justify-center w-12 h-12 rounded-[8px] bg-[#16845B] hover:bg-[#126B49] text-white shrink-0"
         >
-          <MessageSquare className="w-4 h-4 text-[#16A6A1] shrink-0" />
-          <span>WhatsApp de Orientación</span>
+          <MessageSquare className="w-5 h-5" aria-hidden="true" />
         </a>
       </div>
 
       {/* Modal / Drawer de Solicitudes Registradas en la Sesión */}
       {casesDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex justify-end">
-          <div className="bg-white w-full max-w-lg h-full flex flex-col shadow-xl border-l border-[#DCE4EC]">
-            <div className="px-6 py-5 border-b border-[#DCE4EC] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#111a4a]/60 backdrop-blur-xs flex justify-end" onClick={(e) => { if (e.target === e.currentTarget) setCasesDrawerOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="cases-drawer-title" className="bg-white w-full max-w-lg h-full flex flex-col shadow-[var(--shadow-float)] border-l border-[#e3e4e8]">
+            <div className="px-6 py-5 border-b border-[#e3e4e8] flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-bold text-[#10243A]">
-                  Mis solicitudes registradas
-                </h3>
-                <p className="text-xs text-[#637386]">
-                  Historial guardado localmente en tu navegador
+                <h2 id="cases-drawer-title" className="text-lg font-bold text-[#111a4a]">
+                  Mis solicitudes
+                </h2>
+                <p className="text-xs text-[#5c606b]">
+                  Copia guardada en este navegador.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCasesDrawerOpen(false)}
-                className="p-2 text-[#637386] hover:text-[#10243A] rounded-[8px] hover:bg-[#F4F7FA]"
+                aria-label="Cerrar mis solicitudes"
+                autoFocus
+                className="p-2 text-[#5c606b] hover:text-[#111a4a] rounded-[8px] hover:bg-[#f6f6f8]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -422,22 +328,22 @@ export const Layout: React.FC<LayoutProps> = ({
               {submittedCases.map((item) => (
                 <div
                   key={item.referenceCode}
-                  className="p-4 rounded-[10px] border border-[#DCE4EC] bg-[#F4F7FA] space-y-2.5"
+                  className="p-4 rounded-[8px] border border-[#e3e4e8] bg-[#f6f6f8] space-y-2.5"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#10243A] tabular-nums">
+                    <span className="font-bold text-[#111a4a] tabular-nums">
                       {item.referenceCode}
                     </span>
-                    <span className="text-[#637386] tabular-nums">{item.createdAt}</span>
+                    <span className="text-[#5c606b] tabular-nums">{formatSubmittedAt(item.createdAt)}</span>
                   </div>
-                  <div className="text-xs font-semibold text-[#1769AA]">
+                  <div className="text-xs font-semibold text-[#1e4199]">
                     Categoría: {item.category.toUpperCase()} · Ciudad: {item.city}
                   </div>
-                  <p className="text-xs text-[#10243A] leading-relaxed">
+                  <p className="text-xs text-[#111a4a] leading-relaxed">
                     {item.briefDescription}
                   </p>
-                  <div className="pt-2 flex items-center justify-between border-t border-[#DCE4EC]">
-                    <span className="text-[11px] text-[#637386]">
+                  <div className="pt-2 flex items-center justify-between border-t border-[#e3e4e8]">
+                    <span className="text-[11px] text-[#5c606b]">
                       Contacto: {item.preferredChannel} ({item.preferredSchedule})
                     </span>
                     <a
@@ -454,14 +360,14 @@ export const Layout: React.FC<LayoutProps> = ({
               ))}
             </div>
 
-            <div className="px-6 py-4 border-t border-[#DCE4EC] bg-white flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-[#e3e4e8] bg-white flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => {
                   onClearCases();
                   setCasesDrawerOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs text-[#C83C45] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs text-[#B3261E] hover:underline"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Limpiar registros locales</span>
@@ -469,7 +375,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setCasesDrawerOpen(false)}
-                className="px-4 py-2 bg-[#10243A] text-white text-xs font-semibold rounded-[8px]"
+                className="px-4 py-2 bg-[#111a4a] text-white text-xs font-semibold rounded-[8px]"
               >
                 Cerrar
               </button>
