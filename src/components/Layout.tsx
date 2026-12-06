@@ -75,14 +75,14 @@ export const Layout: React.FC<LayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#10243A] pb-[72px] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-white text-[#111a4a] pb-[72px] lg:pb-0">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-[#10243A] focus:rounded-[8px] focus:shadow"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-[#111a4a] focus:rounded-[8px] focus:shadow"
       >
         Saltar al contenido
       </a>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#DCE4EC]">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#e3e4e8]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 md:h-18 flex items-center justify-between gap-6">
           <AppLink
             to="/"
@@ -103,7 +103,7 @@ export const Layout: React.FC<LayoutProps> = ({
             />
           </AppLink>
 
-          <nav aria-label="Principal" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#3E4E60]">
+          <nav aria-label="Principal" className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#3b3e47]">
             {navItems.map((item) => {
               const active = isActivePath(item.path);
               return (
@@ -114,8 +114,8 @@ export const Layout: React.FC<LayoutProps> = ({
                   aria-current={active ? 'page' : undefined}
                   className={`py-1 whitespace-nowrap border-b-2 transition-colors ${
                     active
-                      ? 'text-[#10243A] font-semibold border-[#1769AA]'
-                      : 'border-transparent hover:text-[#10243A] hover:border-[#DCE4EC]'
+                      ? 'text-[#111a4a] font-semibold border-[#111a4a]'
+                      : 'border-transparent hover:text-[#111a4a] hover:border-[#e3e4e8]'
                   }`}
                 >
                   {item.label}
@@ -128,7 +128,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={onOpenIntakeModal}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-white bg-[#1769AA] hover:bg-[#10243A] rounded-[10px] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-white bg-[#111a4a] hover:bg-[#0b1236] rounded-[8px] transition-colors whitespace-nowrap"
             >
               {STUDY_CTA_LABEL}
             </button>
@@ -136,7 +136,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-[#10243A] hover:bg-[#F4F7FA] rounded-[8px] border border-[#DCE4EC]"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-[#111a4a] hover:bg-[#f6f6f8] rounded-[8px] border border-[#e3e4e8]"
               aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
@@ -147,7 +147,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         {mobileMenuOpen && (
-          <nav id="mobile-navigation" aria-label="Menú móvil" className="lg:hidden bg-white border-b border-[#DCE4EC] px-4 pt-3 pb-5">
+          <nav id="mobile-navigation" aria-label="Menú móvil" className="lg:hidden bg-white border-b border-[#e3e4e8] px-4 pt-3 pb-5">
             <ul className="space-y-1">
               {[...navItems, { label: 'Preguntas frecuentes', path: '/preguntas-frecuentes' }, { label: 'Contacto', path: '/contacto' }].map((item) => {
                 const active = isActivePath(item.path);
@@ -161,11 +161,11 @@ export const Layout: React.FC<LayoutProps> = ({
                       }}
                       aria-current={active ? 'page' : undefined}
                       className={`w-full px-3 py-3 rounded-[8px] text-base font-medium flex items-center justify-between ${
-                        active ? 'bg-[#F4F7FA] text-[#10243A] font-semibold' : 'text-[#3E4E60] hover:bg-[#F4F7FA] hover:text-[#10243A]'
+                        active ? 'bg-[#f6f6f8] text-[#111a4a] font-semibold' : 'text-[#3b3e47] hover:bg-[#f6f6f8] hover:text-[#111a4a]'
                       }`}
                     >
                       <span>{item.label}</span>
-                      <ChevronRight className="w-4 h-4 text-[#637386]" aria-hidden="true" />
+                      <ChevronRight className="w-4 h-4 text-[#5c606b]" aria-hidden="true" />
                     </AppLink>
                   </li>
                 );
@@ -176,10 +176,10 @@ export const Layout: React.FC<LayoutProps> = ({
       </header>
 
       {submittedCases.length > 0 && (
-        <div className="bg-[#F4F7FA] border-b border-[#DCE4EC]">
+        <div className="bg-[#f6f6f8] border-b border-[#e3e4e8]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4 text-xs">
-            <div className="flex items-center gap-2 text-[#10243A]">
-              <FolderCheck className="w-4 h-4 text-[#16A6A1] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[#111a4a]">
+              <FolderCheck className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
               <span>
                 Enviaste <strong className="tabular-nums">{submittedCases.length}</strong>{' '}
                 {submittedCases.length === 1 ? 'caso' : 'casos'} ({submittedCases[0].referenceCode}).
@@ -188,7 +188,7 @@ export const Layout: React.FC<LayoutProps> = ({
             <button
               type="button"
               onClick={() => setCasesDrawerOpen(true)}
-              className="font-semibold text-[#1769AA] hover:underline whitespace-nowrap shrink-0"
+              className="font-semibold text-[#1e4199] hover:underline whitespace-nowrap shrink-0"
             >
               Ver mis solicitudes
             </button>
@@ -198,11 +198,11 @@ export const Layout: React.FC<LayoutProps> = ({
 
       <main id="contenido" className="flex-1">{children}</main>
 
-      <footer className="bg-[#10243A] text-white">
+      <footer className="bg-[#111a4a] text-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 md:py-16">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
             <div className="md:col-span-4 space-y-4">
-              <div className="bg-white p-2 rounded-[10px] inline-flex items-center">
+              <div className="bg-white p-2 rounded-[8px] inline-flex items-center">
                 <img
                   src="/assets/aistudio/NEXO_logo_v1.1_9589b3fe.svg"
                   alt="NEXO Reclamaciones"
@@ -222,7 +222,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline"
               >
-                <MessageSquare className="w-4 h-4 text-[#16A6A1]" aria-hidden="true" />
+                <MessageSquare className="w-4 h-4 text-[#167e6c]" aria-hidden="true" />
                 Escribir por WhatsApp
               </a>
             </div>
@@ -274,18 +274,18 @@ export const Layout: React.FC<LayoutProps> = ({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Escribir a NEXO Reclamaciones por WhatsApp (se abre en una pestaña nueva)"
-        className="hidden lg:inline-flex fixed bottom-5 right-5 z-30 items-center gap-2.5 px-4 py-3 bg-[#10243A] hover:bg-[#1769AA] text-white text-sm font-semibold rounded-[12px] shadow-md border border-white/15 transition-colors"
+        className="hidden lg:inline-flex fixed bottom-5 right-5 z-30 items-center gap-2.5 px-4 py-3 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] shadow-[var(--shadow-card)] border border-white/15 transition-colors"
       >
-        <MessageSquare className="w-4 h-4 text-[#16A6A1] shrink-0" aria-hidden="true" />
+        <MessageSquare className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
         <span>WhatsApp</span>
       </a>
 
       {/* Barra fija móvil */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#10243A] border-t border-white/10 px-3 py-2.5 flex items-center gap-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#111a4a] border-t border-white/10 px-3 py-2.5 flex items-center gap-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={onOpenIntakeModal}
-          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 bg-[#1769AA] hover:bg-[#1F7BC4] text-white text-sm font-semibold rounded-[10px]"
+          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px]"
         >
           {STUDY_CTA_LABEL}
         </button>
@@ -294,7 +294,7 @@ export const Layout: React.FC<LayoutProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Escribir por WhatsApp (se abre en una pestaña nueva)"
-          className="inline-flex items-center justify-center w-12 h-12 rounded-[10px] bg-[#16845B] hover:bg-[#126B49] text-white shrink-0"
+          className="inline-flex items-center justify-center w-12 h-12 rounded-[8px] bg-[#16845B] hover:bg-[#126B49] text-white shrink-0"
         >
           <MessageSquare className="w-5 h-5" aria-hidden="true" />
         </a>
@@ -302,14 +302,14 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Modal / Drawer de Solicitudes Registradas en la Sesión */}
       {casesDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex justify-end" onClick={(e) => { if (e.target === e.currentTarget) setCasesDrawerOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="cases-drawer-title" className="bg-white w-full max-w-lg h-full flex flex-col shadow-xl border-l border-[#DCE4EC]">
-            <div className="px-6 py-5 border-b border-[#DCE4EC] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#111a4a]/60 backdrop-blur-xs flex justify-end" onClick={(e) => { if (e.target === e.currentTarget) setCasesDrawerOpen(false); }}>
+          <div role="dialog" aria-modal="true" aria-labelledby="cases-drawer-title" className="bg-white w-full max-w-lg h-full flex flex-col shadow-[var(--shadow-float)] border-l border-[#e3e4e8]">
+            <div className="px-6 py-5 border-b border-[#e3e4e8] flex items-center justify-between">
               <div>
-                <h2 id="cases-drawer-title" className="text-lg font-bold text-[#10243A]">
+                <h2 id="cases-drawer-title" className="text-lg font-bold text-[#111a4a]">
                   Mis solicitudes
                 </h2>
-                <p className="text-xs text-[#637386]">
+                <p className="text-xs text-[#5c606b]">
                   Copia guardada en este navegador.
                 </p>
               </div>
@@ -318,7 +318,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => setCasesDrawerOpen(false)}
                 aria-label="Cerrar mis solicitudes"
                 autoFocus
-                className="p-2 text-[#637386] hover:text-[#10243A] rounded-[8px] hover:bg-[#F4F7FA]"
+                className="p-2 text-[#5c606b] hover:text-[#111a4a] rounded-[8px] hover:bg-[#f6f6f8]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -328,22 +328,22 @@ export const Layout: React.FC<LayoutProps> = ({
               {submittedCases.map((item) => (
                 <div
                   key={item.referenceCode}
-                  className="p-4 rounded-[10px] border border-[#DCE4EC] bg-[#F4F7FA] space-y-2.5"
+                  className="p-4 rounded-[8px] border border-[#e3e4e8] bg-[#f6f6f8] space-y-2.5"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#10243A] tabular-nums">
+                    <span className="font-bold text-[#111a4a] tabular-nums">
                       {item.referenceCode}
                     </span>
-                    <span className="text-[#637386] tabular-nums">{formatSubmittedAt(item.createdAt)}</span>
+                    <span className="text-[#5c606b] tabular-nums">{formatSubmittedAt(item.createdAt)}</span>
                   </div>
-                  <div className="text-xs font-semibold text-[#1769AA]">
+                  <div className="text-xs font-semibold text-[#1e4199]">
                     Categoría: {item.category.toUpperCase()} · Ciudad: {item.city}
                   </div>
-                  <p className="text-xs text-[#10243A] leading-relaxed">
+                  <p className="text-xs text-[#111a4a] leading-relaxed">
                     {item.briefDescription}
                   </p>
-                  <div className="pt-2 flex items-center justify-between border-t border-[#DCE4EC]">
-                    <span className="text-[11px] text-[#637386]">
+                  <div className="pt-2 flex items-center justify-between border-t border-[#e3e4e8]">
+                    <span className="text-[11px] text-[#5c606b]">
                       Contacto: {item.preferredChannel} ({item.preferredSchedule})
                     </span>
                     <a
@@ -360,7 +360,7 @@ export const Layout: React.FC<LayoutProps> = ({
               ))}
             </div>
 
-            <div className="px-6 py-4 border-t border-[#DCE4EC] bg-white flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-[#e3e4e8] bg-white flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => {
@@ -375,7 +375,7 @@ export const Layout: React.FC<LayoutProps> = ({
               <button
                 type="button"
                 onClick={() => setCasesDrawerOpen(false)}
-                className="px-4 py-2 bg-[#10243A] text-white text-xs font-semibold rounded-[8px]"
+                className="px-4 py-2 bg-[#111a4a] text-white text-xs font-semibold rounded-[8px]"
               >
                 Cerrar
               </button>

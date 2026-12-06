@@ -9,10 +9,10 @@ export const GENERAL_WHATSAPP_MESSAGE =
   'Hola, NEXO Reclamaciones. Un tercero me causó un daño y quiero saber si puedo reclamar.';
 
 const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1769AA]';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a]';
 
-const PRIMARY_CLASSES = `inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 bg-[#1769AA] hover:bg-[#10243A] text-white text-sm font-semibold rounded-[10px] transition-colors ${FOCUS_RING}`;
-const WHATSAPP_CLASSES = `inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-11 bg-white hover:bg-[#F4F7FA] text-[#10243A] text-sm font-semibold rounded-[10px] border border-[#DCE4EC] transition-colors ${FOCUS_RING}`;
+const PRIMARY_CLASSES = `nexo-cta inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] transition-colors ${FOCUS_RING}`;
+const WHATSAPP_CLASSES = `inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-11 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px] border border-[#e3e4e8] transition-colors ${FOCUS_RING}`;
 
 interface AppLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   to: string;
@@ -87,7 +87,7 @@ export const Eyebrow: React.FC<{ children: React.ReactNode; tone?: 'blue' | 'tea
 }) => (
   <p
     className={`text-xs font-bold tracking-wider uppercase ${
-      tone === 'light' ? 'text-[#7FD8D4]' : tone === 'teal' ? 'text-[#0F7C78]' : 'text-[#1769AA]'
+      tone === 'light' ? 'text-[#94efb7]' : tone === 'teal' ? 'text-[#167e6c]' : 'text-[#1e4199]'
     }`}
   >
     {children}
@@ -95,7 +95,7 @@ export const Eyebrow: React.FC<{ children: React.ReactNode; tone?: 'blue' | 'tea
 );
 
 export const LimitsNote: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <p className={`text-xs text-[#637386] leading-relaxed ${className}`}>
+  <p className={`text-xs text-[#5c606b] leading-relaxed ${className}`}>
     NEXO no es una aseguradora ni una firma de abogados. No garantizamos indemnizaciones, montos ni
     plazos, y derivamos a abogados lo que la ley les reserva.
   </p>

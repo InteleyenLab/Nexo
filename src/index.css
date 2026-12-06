@@ -1,32 +1,72 @@
 @import "tailwindcss";
 
+/* NEXO design tokens — adapted from the "Column" institutional style:
+   deep indigo navy for structure, seafoam for data and trust signals,
+   near-white cool canvas, 8px radii and layered whisper shadows. */
 @layer base {
   :root {
-    --nexo-deep: #10243A;
-    --nexo-trust: #1769AA;
-    --nexo-teal: #16A6A1;
-    --nexo-amber: #F2B544;
-    --nexo-ice: #F4F7FA;
-    --nexo-border: #DCE4EC;
-    --nexo-muted: #637386;
-    --nexo-success: #16845B;
-    --nexo-error: #C83C45;
-    --nexo-warning: #C88918;
+    --nexo-navy: #111a4a;
+    --nexo-ink: #011821;
+    --nexo-slate: #3b3e47;
+    --nexo-muted: #5c606b;
+    --nexo-cobalt: #1e4199;
+    --nexo-seafoam: #44b48b;
+    --nexo-seafoam-strong: #167e6c;
+    --nexo-canvas: #f6f6f8;
+    --nexo-border: #e3e4e8;
+    --nexo-error: #b3261e;
+    --shadow-card: rgba(18, 22, 30, 0.024) 0px 1px 4px 0px, rgba(18, 22, 30, 0.05) 0px 1px 0px 0px,
+      rgba(18, 22, 30, 0.024) 0px 0px 0px 1px;
+    --shadow-float: rgba(0, 0, 0, 0.02) 0px 40px 32px 0px, rgba(0, 0, 0, 0.03) 0px 22px 18px 0px,
+      rgba(0, 0, 0, 0.03) 0px 12px 10px 0px, rgba(0, 0, 0, 0.04) 0px 7px 5px 0px,
+      rgba(0, 0, 0, 0.07) 0px 3px 2px 0px;
+    --shadow-button: rgba(17, 26, 74, 0.1) 0px 1px 3px 0px, rgba(17, 26, 74, 0.05) 0px 1px 0px 0px,
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #10243A;
-    background-color: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    color: var(--nexo-slate);
+    background-color: #ffffff;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, .font-display {
-    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
     text-wrap: balance;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  a, button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--nexo-cobalt);
+    outline-offset: 2px;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Primary CTA on navy surfaces: invert to white so it stays the most visible element. */
+.bg-\[\#111a4a\] .nexo-cta {
+  background-color: #ffffff;
+  color: var(--nexo-navy);
+}
+.bg-\[\#111a4a\] .nexo-cta:hover {
+  background-color: var(--nexo-canvas);
+}
+.nexo-cta {
+  box-shadow: var(--shadow-button);
 }

@@ -19,4 +19,3 @@ export function validateIntakeInput(input: IntakeValidationInput): Record<string
   if (!input.privacyConsent) errors.privacyConsent = 'Debes autorizar el tratamiento de datos.';
   return errors;
 }
-
