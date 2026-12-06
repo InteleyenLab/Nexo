@@ -72,6 +72,25 @@ export function createMailer(env = process.env, transportFactory = nodemailer.cr
       });
     },
 
+    /** Invites a staff member to the internal app. */
+    async sendInvite({ to, name, url }) {
+      const lines = [
+        `Hola ${name.split(' ')[0]},`,
+        '',
+        'Te invitamos a la app interna de NEXO Reclamaciones. Crea tu contraseña con este enlace (vence en 48 horas):',
+        url,
+        '',
+        'Después configurarás la verificación en dos pasos. Si no esperabas este mensaje, ignóralo.'
+      ];
+      await transport.sendMail({
+        from,
+        to,
+        subject: 'Invitación a la app interna de NEXO',
+        text: lines.join('\n'),
+        html: lines.map((line) => (line ? `<p>${escapeHtml(line)}</p>` : '')).join('')
+      });
+    },
+
     /** Confirms receipt to the person who sent the form (only if they gave an email). */
     async confirmToUser({ referenceCode, data }) {
       if (!data.email) return;

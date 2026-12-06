@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 import { createApp, ensureSchema, purgeExpired } from './server/app.js';
+import { ensureInternalSchema } from './server/internal/schema.js';
 import { logError } from './server/security.js';
 import { createMailer } from './server/mailer.js';
 
@@ -35,6 +36,10 @@ async function runPurge() {
 }
 
 ensureSchema(pool)
+  .then(() =>
+    // The internal app must never take the public site down if its tables cannot be created.
+    ensureInternalSchema(pool).catch((error) => logError('Internal schema failed', error))
+  )
   .then(() => {
     app.listen(port, () => console.log(`NEXO server listening on port ${port}`));
     runPurge();

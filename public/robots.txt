@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /interno
 
 Sitemap: https://www.nexoreclamaciones.com/sitemap.xml
 Content-Signal: search=yes, ai-train=no
