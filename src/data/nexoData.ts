@@ -477,7 +477,7 @@ export const SERVICES_DATA: ServiceOffering[] = [
       {
         step: '02',
         title: 'Agenda y pago',
-        description: 'Confirmamos la hora de la sesión y el pago del estudio ($70.000).'
+        description: 'Te enviamos la hora de la sesión y los datos para pagar el estudio ($70.000) por transferencia.'
       },
       {
         step: '03',

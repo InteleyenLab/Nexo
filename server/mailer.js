@@ -84,7 +84,7 @@ export function createMailer(env = process.env, transportFactory = nodemailer.cr
         '',
         'Qué sigue:',
         '1. Revisamos tu información y te contactamos por el canal que elegiste.',
-        '2. Confirmamos la hora de tu estudio inicial de 45 minutos y el pago de $70.000.',
+        '2. Te enviamos la hora de tu estudio inicial de 45 minutos y los datos para pagar $70.000 por transferencia.',
         '3. En la sesión revisamos tus pruebas y te decimos si tu caso es viable.',
         '',
         'No envíes cédulas ni historias clínicas por este medio. Si más adelante las necesitamos, te indicaremos un canal seguro.',
