@@ -6,3 +6,14 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local agent/tooling folders and private docs
+.agent/
+.agents/
+.aistudio/
+.codex/
+.claude/settings.local.json
+.hostinger/
+docs/auditoria/
+docs/internal/
+public/assets/aistudio/*.pdf

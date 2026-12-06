@@ -61,7 +61,7 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
               Preguntas frecuentes (FAQs)
             </h1>
             <p className="text-base text-[#637386] max-w-2xl leading-relaxed">
-              Respondemos de forma directa y sin tecnicismos las dudas más frecuentes sobre qué hacemos, cuánto cuesta la Orientación Inicial ($70.000 COP) y cuáles son los límites del servicio.
+              Respondemos de forma directa y sin tecnicismos las dudas más frecuentes sobre qué hacemos, cuánto cuesta el estudio inicial ($70.000 · 45 min) y cuáles son los límites del servicio.
             </p>
           </div>
         </section>
@@ -190,7 +190,7 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                     <div>
                       <span className="font-bold text-[#10243A] block">Correo de orientación</span>
                       <span className="text-[#637386] block mt-0.5">
-                        orientacion@nexoreclamaciones.co
+                        gerencia@nexoreclamaciones.com
                       </span>
                     </div>
                   </div>
@@ -276,7 +276,7 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
         },
         {
           heading: '2. Derechos del titular de los datos (Habeas Data)',
-          body: 'Como titular de tu información personal tienes derecho en cualquier momento a conocer, actualizar, rectificar y solicitar la supresión de tus datos, o revocar la autorización otorgada, enviando una solicitud a orientacion@nexoreclamaciones.co.'
+          body: 'Como titular de tu información personal tienes derecho en cualquier momento a conocer, actualizar, rectificar y solicitar la supresión de tus datos, o revocar la autorización otorgada, enviando una solicitud a gerencia@nexoreclamaciones.com.'
         },
         {
           heading: '3. Conservación y eliminación segura',

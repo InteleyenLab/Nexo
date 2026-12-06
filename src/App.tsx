@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import {
   CategoryId,
@@ -22,6 +22,87 @@ import { GuidesView } from './views/GuidesView';
 import { SupportAndLegalView } from './views/SupportAndLegalView';
 import { NotFoundView } from './views/NotFoundView';
 import { AboutView } from './views/AboutView';
+import { PREFILL_EVENT } from './webmcp';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Modal accesible: role=dialog, foco atrapado, Escape para cerrar y foco devuelto al disparador. */
+function IntakeModal({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const first = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
+
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+      const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (items.length === 0) return;
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === firstEl || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        lastEl.focus();
+      } else if (!event.shiftKey && document.activeElement === lastEl) {
+        event.preventDefault();
+        firstEl.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, []);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="intake-dialog-title"
+        className="bg-white w-full max-w-2xl sm:rounded-[14px] shadow-xl border border-[#DCE4EC] overflow-hidden min-h-full sm:min-h-0 sm:my-8"
+      >
+        <div className="px-5 sm:px-6 py-4 bg-[#F4F7FA] border-b border-[#DCE4EC] flex items-center justify-between gap-4">
+          <div>
+            <h2 id="intake-dialog-title" className="text-base font-bold text-[#10243A]">
+              Estudiar mi caso
+            </h2>
+            <p className="text-xs text-[#637386]">Estudio inicial · 45 minutos virtual · $70.000</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center justify-center w-11 h-11 text-[#637386] hover:text-[#10243A] rounded-[8px] hover:bg-white transition-colors"
+            aria-label="Cerrar formulario"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="p-4 sm:p-6 sm:max-h-[82vh] sm:overflow-y-auto">{children}</div>
+      </div>
+    </div>
+  );
+}
 
 const DRAFT_STORAGE_KEY = 'nexo_intake_draft_v1';
 
@@ -88,9 +169,9 @@ export default function App() {
 
   // Update document title dynamically per route for SEO
   useEffect(() => {
-    let pageTitle = 'NEXO Reclamaciones — Orientación, Orden y Acompañamiento';
+    let pageTitle = 'Reclamar daños causados por terceros | NEXO Reclamaciones';
     if (currentPath === '/que-reclamamos') {
-      pageTitle = 'Qué Reclamamos · Categorías de Daños por Terceros | NEXO Reclamaciones';
+      pageTitle = 'Qué daños se pueden reclamar a una aseguradora | NEXO';
     } else if (currentPath.startsWith('/que-reclamamos/')) {
       const slug = currentPath.replace('/que-reclamamos/', '');
       const cat = DAMAGE_CATEGORIES.find((c) => c.slug === slug);
@@ -98,11 +179,11 @@ export default function App() {
         pageTitle = `${cat.title} · Reclamaciones de Terceros | NEXO Reclamaciones`;
       }
     } else if (currentPath === '/servicios') {
-      pageTitle = 'Servicios: Orientación Inicial ($70.000 COP) y Acompañamiento | NEXO';
+      pageTitle = 'Asesoría para reclamar a aseguradoras | NEXO Servicios';
     } else if (currentPath === '/servicios/orientacion') {
-      pageTitle = 'Orientación Inicial ($70.000 COP) · Hoja de Ruta y Checklist | NEXO';
+      pageTitle = 'Estudio inicial de tu caso: 45 min por $70.000 | NEXO';
     } else if (currentPath === '/servicios/acompanamiento') {
-      pageTitle = 'Acompañamiento y Gestión de Reclamación | NEXO Reclamaciones';
+      pageTitle = 'Acompañamiento en tu reclamación a la aseguradora | NEXO';
     } else if (currentPath === '/como-funciona') {
       pageTitle = 'Cómo Funciona · Proceso en 7 Etapas | NEXO Reclamaciones';
     } else if (currentPath === '/guias') {
@@ -121,15 +202,6 @@ export default function App() {
     document.title = pageTitle;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPath]);
-
-  useEffect(() => {
-    if (!intakeModalOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIntakeModalOpen(false);
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [intakeModalOpen]);
 
   const navigate = (path: string) => {
     setCurrentPath(path);
@@ -156,6 +228,16 @@ export default function App() {
     updateDraft({ category, step: 1 });
     setIntakeModalOpen(true);
   };
+
+  useEffect(() => {
+    const handlePrefill = (event: Event) => {
+      const detail = (event as CustomEvent<Partial<IntakeDraft>>).detail || {};
+      setDraft((prev) => ({ ...prev, ...detail, privacyConsent: false, sensitiveDataConsent: false, step: 1 }));
+      setIntakeModalOpen(true);
+    };
+    window.addEventListener(PREFILL_EVENT, handlePrefill);
+    return () => window.removeEventListener(PREFILL_EVENT, handlePrefill);
+  }, []);
 
   const openIntakeWithService = (serviceId: 'orientacion' | 'acompanamiento') => {
     updateDraft({ serviceInterest: serviceId });
@@ -321,42 +403,19 @@ export default function App() {
     >
       {renderCurrentView()}
 
-      {/* Modal global para "Solicitar orientación" desde cualquier vista */}
       {intakeModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" role="presentation">
-          <div className="bg-white w-full max-w-2xl rounded-[14px] shadow-xl border border-[#DCE4EC] overflow-hidden my-8" role="dialog" aria-modal="true" aria-labelledby="intake-dialog-title">
-            <div className="px-6 py-4 bg-[#F4F7FA] border-b border-[#DCE4EC] flex items-center justify-between">
-              <div>
-                <h2 id="intake-dialog-title" className="text-base font-bold text-[#10243A]">
-                  Solicitar orientación y evaluación preliminar
-                </h2>
-                <p className="text-xs text-[#637386]">
-                  NEXO Reclamaciones · Claridad, orden documental y acompañamiento
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIntakeModalOpen(false)}
-                className="p-1.5 text-[#637386] hover:text-[#10243A] rounded-[8px] hover:bg-white transition-colors"
-                aria-label="Cerrar ventana de evaluación"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="p-4 sm:p-6 max-h-[82vh] overflow-y-auto">
-              <IntakeWizard
-                draft={draft}
-                onUpdateDraft={updateDraft}
-                onSubmitIntake={handleSubmission}
-                onNavigate={(path) => {
-                  setIntakeModalOpen(false);
-                  navigate(path);
-                }}
-                compact
-              />
-            </div>
-          </div>
-        </div>
+        <IntakeModal onClose={() => setIntakeModalOpen(false)}>
+          <IntakeWizard
+            draft={draft}
+            onUpdateDraft={updateDraft}
+            onSubmitIntake={handleSubmission}
+            onNavigate={(path) => {
+              setIntakeModalOpen(false);
+              navigate(path);
+            }}
+            compact
+          />
+        </IntakeModal>
       )}
     </Layout>
   );

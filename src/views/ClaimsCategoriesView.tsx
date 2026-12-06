@@ -95,7 +95,7 @@ export const ClaimsCategoriesView: React.FC<ClaimsCategoriesViewProps> = ({
                   onClick={() => onStartIntakeWithCategory(activeCategory.id)}
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#1769AA] hover:bg-[#10243A] text-white text-xs sm:text-sm font-semibold rounded-[10px] transition-colors whitespace-nowrap"
                 >
-                  <span>Solicitar orientación para {activeCategory.shortTitle}</span>
+                  <span>Estudiar mi caso · $70.000</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <a
@@ -305,7 +305,7 @@ export const ClaimsCategoriesView: React.FC<ClaimsCategoriesViewProps> = ({
               onClick={() => onStartIntakeWithCategory('vehiculos')}
               className="px-5 py-3 bg-[#10243A] hover:bg-[#1769AA] text-white text-xs font-semibold rounded-[10px] transition-colors whitespace-nowrap shrink-0"
             >
-              Solicitar orientación inicial →
+              Estudiar mi caso · $70.000 →
             </button>
           </div>
         </div>
