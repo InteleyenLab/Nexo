@@ -5,6 +5,8 @@ import express from 'express';
 import { validateIntake, PRIVACY_POLICY_VERSION } from '../shared/intake.js';
 import { escapeHtml, getAgentPage, renderAgentHtml, renderAgentMarkdown, renderJsonLd, SITE_URL } from './agentContent.js';
 import { canonicalHost, logError, rateLimit, securityHeaders } from './security.js';
+import { PURGEABLE_STAGES } from '../shared/cases.js';
+import { createInternalRouter } from './internal/routes.js';
 
 export const RETENTION_DAYS = 365;
 
@@ -55,7 +57,12 @@ export async function ensureSchema(pool) {
 
 /** Deletes submissions older than the retention period. */
 export async function purgeExpired(pool, days = RETENTION_DAYS) {
-  const [result] = await pool.query('DELETE FROM intake_submissions WHERE created_at < (NOW() - INTERVAL ? DAY)', [days]);
+  // Only cases that never became a contract are purged; active or contracted cases are kept.
+  const marks = PURGEABLE_STAGES.map(() => '?').join(', ');
+  const [result] = await pool.query(
+    `DELETE FROM intake_submissions WHERE created_at < (NOW() - INTERVAL ? DAY) AND status IN (${marks})`,
+    [days, ...PURGEABLE_STAGES]
+  );
   return result.affectedRows || 0;
 }
 
@@ -156,6 +163,8 @@ export function createApp({ pool, distDir, mailer = /** @type {any} */ (null), c
     }
   });
 
+  app.use('/api/internal', createInternalRouter({ pool, mailer }));
+
   app.use('/api', (_req, res) => res.status(404).json({ ok: false, message: 'API route not found.' }));
 
   // Hashed build assets never change: cache them for a year.
@@ -208,6 +217,12 @@ export function createApp({ pool, distDir, mailer = /** @type {any} */ (null), c
     intro: 'La dirección solicitada no existe o fue trasladada.',
     sections: [['Volver al inicio', 'Consulta la información oficial de NEXO Reclamaciones desde la página principal.']]
   };
+
+  // Internal app: same bundle, never indexed, no public content.
+  app.get(/^\/interno(\/.*)?$/, (_req, res) => {
+    const html = readTemplate().replace('</head>', '<meta name="robots" content="noindex, nofollow"><title>NEXO · Interno</title></head>');
+    res.type('html').set('X-Robots-Tag', 'noindex, nofollow').send(html);
+  });
 
   app.get('*', (req, res) => {
     const page = getAgentPage(req.path);
