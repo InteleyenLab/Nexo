@@ -52,23 +52,23 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
 
     return (
       <div className="bg-white">
-        <section className="bg-[#F4F7FA] border-b border-[#DCE4EC] py-12 md:py-16">
+        <section className="bg-[#f6f6f8] border-b border-[#e3e4e8] py-12 md:py-16">
           <div className="max-w-[1000px] mx-auto px-4 sm:px-6 space-y-4">
-            <div className="text-xs font-semibold text-[#1769AA] tracking-wide">
+            <div className="text-xs font-semibold text-[#1e4199] tracking-wide">
               TRANSPARENCIA Y CLARIDAD
             </div>
-            <h1 className="text-[32px] sm:text-[42px] font-extrabold text-[#10243A] leading-tight">
+            <h1 className="text-[32px] sm:text-[42px] font-semibold text-[#111a4a] leading-tight">
               Preguntas frecuentes (FAQs)
             </h1>
-            <p className="text-base text-[#637386] max-w-2xl leading-relaxed">
+            <p className="text-base text-[#5c606b] max-w-2xl leading-relaxed">
               Respondemos de forma directa y sin tecnicismos las dudas más frecuentes sobre qué hacemos, cuánto cuesta el estudio inicial ($70.000 · 45 min) y cuáles son los límites del servicio.
             </p>
           </div>
         </section>
 
-        <section className="py-12 md:py-16 border-b border-[#DCE4EC]">
+        <section className="py-12 md:py-16 border-b border-[#e3e4e8]">
           <div className="max-w-[1000px] mx-auto px-4 sm:px-6 space-y-8">
-            <div className="flex flex-wrap items-center gap-1.5 bg-[#F4F7FA] p-1.5 rounded-[10px] border border-[#DCE4EC]">
+            <div className="flex flex-wrap items-center gap-1.5 bg-[#f6f6f8] p-1.5 rounded-[8px] border border-[#e3e4e8]">
               {categories.map((cat) => (
                 <button
                   key={cat.id}
@@ -76,8 +76,8 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                   onClick={() => setSelectedFaqCat(cat.id)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-[8px] transition-colors ${
                     selectedFaqCat === cat.id
-                      ? 'bg-[#10243A] text-white'
-                      : 'text-[#637386] hover:text-[#10243A]'
+                      ? 'bg-[#111a4a] text-white'
+                      : 'text-[#5c606b] hover:text-[#111a4a]'
                   }`}
                 >
                   {cat.label}
@@ -91,22 +91,22 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                 return (
                   <div
                     key={faq.id}
-                    className="bg-white border border-[#DCE4EC] rounded-[10px] overflow-hidden"
+                    className="bg-white border border-[#e3e4e8] rounded-[8px] overflow-hidden"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaqId(isOpen ? '' : faq.id)}
-                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F4F7FA]/60 transition-colors"
+                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#f6f6f8]/60 transition-colors"
                     >
-                      <span className="text-base font-bold text-[#10243A]">{faq.question}</span>
+                      <span className="text-base font-bold text-[#111a4a]">{faq.question}</span>
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#1769AA] shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-[#1e4199] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-[#637386] shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-[#5c606b] shrink-0" />
                       )}
                     </button>
                     {isOpen && (
-                      <div className="px-6 pb-5 pt-2 text-sm text-[#637386] leading-relaxed border-t border-[#DCE4EC]/60">
+                      <div className="px-6 pb-5 pt-2 text-sm text-[#5c606b] leading-relaxed border-t border-[#e3e4e8]/60">
                         {faq.answer}
                       </div>
                     )}
@@ -115,19 +115,19 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
               })}
             </div>
 
-            <div className="bg-[#F4F7FA] border border-[#DCE4EC] rounded-[12px] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-[#10243A]">
+                <h3 className="text-base font-bold text-[#111a4a]">
                   ¿Tienes otra duda puntual sobre tu caso?
                 </h3>
-                <p className="text-xs text-[#637386] mt-0.5">
+                <p className="text-xs text-[#5c606b] mt-0.5">
                   Escríbenos o envía tu ficha preliminar para darte una respuesta adaptada a tu situación.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('/contacto')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1769AA] hover:bg-[#10243A] text-white text-xs font-semibold rounded-[8px] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#111a4a] hover:bg-[#0b1236] text-white text-xs font-semibold rounded-[8px] transition-colors whitespace-nowrap"
               >
                 <span>Ir a Contacto y Evaluación</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -142,25 +142,25 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
   if (mode === 'contacto') {
     return (
       <div className="bg-white">
-        <section className="bg-[#F4F7FA] border-b border-[#DCE4EC] py-12 md:py-16">
+        <section className="bg-[#f6f6f8] border-b border-[#e3e4e8] py-12 md:py-16">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-4">
-            <div className="text-xs font-semibold text-[#1769AA] tracking-wide">
+            <div className="text-xs font-semibold text-[#1e4199] tracking-wide">
               CANALES DE ATENCIÓN Y RECEPCIÓN DE CASOS
             </div>
-            <h1 className="text-[32px] sm:text-[42px] font-extrabold text-[#10243A] leading-tight">
+            <h1 className="text-[32px] sm:text-[42px] font-semibold text-[#111a4a] leading-tight">
               Contacto y solicitud de orientación
             </h1>
-            <p className="text-base text-[#637386] max-w-2xl leading-relaxed">
+            <p className="text-base text-[#5c606b] max-w-2xl leading-relaxed">
               Cuéntanos tu caso a través del formulario estructurado en 3 pasos o inicia una conversación directa por nuestro canal de WhatsApp Business.
             </p>
           </div>
         </section>
 
-        <section className="py-12 md:py-16 border-b border-[#DCE4EC]">
+        <section className="py-12 md:py-16 border-b border-[#e3e4e8]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-[#F4F7FA] border border-[#DCE4EC] rounded-[12px] p-6 space-y-5">
-                <h2 className="text-lg font-bold text-[#10243A]">
+              <div className="bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] p-6 space-y-5">
+                <h2 className="text-lg font-bold text-[#111a4a]">
                   Información de atención directa
                 </h2>
 
@@ -168,8 +168,8 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                   <div className="flex items-start gap-3">
                     <MessageSquare className="w-4 h-4 text-[#16845B] shrink-0 mt-1" />
                     <div>
-                      <span className="font-bold text-[#10243A] block">WhatsApp Business</span>
-                      <span className="text-[#637386] block mt-0.5">
+                      <span className="font-bold text-[#111a4a] block">WhatsApp Business</span>
+                      <span className="text-[#5c606b] block mt-0.5">
                         Atención inicial, agendamiento de orientación y seguimiento de casos activos.
                       </span>
                       <a
@@ -178,38 +178,38 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1769AA] hover:underline mt-1.5"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e4199] hover:underline mt-1.5"
                       >
                         <span>Iniciar chat en WhatsApp →</span>
                       </a>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 pt-3 border-t border-[#DCE4EC]">
-                    <Mail className="w-4 h-4 text-[#1769AA] shrink-0 mt-1" />
+                  <div className="flex items-start gap-3 pt-3 border-t border-[#e3e4e8]">
+                    <Mail className="w-4 h-4 text-[#1e4199] shrink-0 mt-1" />
                     <div>
-                      <span className="font-bold text-[#10243A] block">Correo de orientación</span>
-                      <span className="text-[#637386] block mt-0.5">
+                      <span className="font-bold text-[#111a4a] block">Correo de orientación</span>
+                      <span className="text-[#5c606b] block mt-0.5">
                         gerencia@nexoreclamaciones.com
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 pt-3 border-t border-[#DCE4EC]">
-                    <Clock className="w-4 h-4 text-[#1769AA] shrink-0 mt-1" />
+                  <div className="flex items-start gap-3 pt-3 border-t border-[#e3e4e8]">
+                    <Clock className="w-4 h-4 text-[#1e4199] shrink-0 mt-1" />
                     <div>
-                      <span className="font-bold text-[#10243A] block">Horario de atención</span>
-                      <span className="text-[#637386] block mt-0.5">
+                      <span className="font-bold text-[#111a4a] block">Horario de atención</span>
+                      <span className="text-[#5c606b] block mt-0.5">
                         Lunes a Viernes: 8:00 a.m. – 6:00 p.m. · Sábados: 9:00 a.m. – 1:00 p.m.
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-3 pt-3 border-t border-[#DCE4EC]">
-                    <MapPin className="w-4 h-4 text-[#1769AA] shrink-0 mt-1" />
+                  <div className="flex items-start gap-3 pt-3 border-t border-[#e3e4e8]">
+                    <MapPin className="w-4 h-4 text-[#1e4199] shrink-0 mt-1" />
                     <div>
-                      <span className="font-bold text-[#10243A] block">Cobertura de atención</span>
-                      <span className="text-[#637386] block mt-0.5">
+                      <span className="font-bold text-[#111a4a] block">Cobertura de atención</span>
+                      <span className="text-[#5c606b] block mt-0.5">
                         Atención digital a nivel nacional en Colombia (sesiones virtuales y revisión documental remota).
                       </span>
                     </div>
@@ -217,10 +217,10 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                 </div>
               </div>
 
-              <div className="bg-white border border-[#DCE4EC] rounded-[12px] p-5 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" />
-                <div className="text-xs text-[#637386] leading-relaxed">
-                  <strong className="text-[#10243A] block mb-1">
+              <div className="bg-white border border-[#e3e4e8] rounded-[8px] p-5 flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#167e6c] shrink-0 mt-0.5" />
+                <div className="text-xs text-[#5c606b] leading-relaxed">
+                  <strong className="text-[#111a4a] block mb-1">
                     Protección de información sensible (Ley 1581)
                   </strong>
                   Por tu seguridad, en este primer contacto no envíes copias de documentos de identidad, historias clínicas ni escrituras. Solo recolectamos los datos indispensables para evaluar preliminarmente tu consulta.
@@ -315,21 +315,21 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
 
   return (
     <div className="bg-white">
-      <section className="bg-[#F4F7FA] border-b border-[#DCE4EC] py-12 md:py-16">
+      <section className="bg-[#f6f6f8] border-b border-[#e3e4e8] py-12 md:py-16">
         <div className="max-w-[900px] mx-auto px-4 sm:px-6 space-y-4">
-          <div className="text-xs font-semibold text-[#1769AA] tracking-wide">
+          <div className="text-xs font-semibold text-[#1e4199] tracking-wide">
             {activeLegal.kicker}
           </div>
-          <h1 className="text-[28px] sm:text-[40px] font-extrabold text-[#10243A] leading-tight">
+          <h1 className="text-[28px] sm:text-[40px] font-semibold text-[#111a4a] leading-tight">
             {activeLegal.title}
           </h1>
-          <p className="text-base text-[#637386] leading-relaxed">{activeLegal.intro}</p>
+          <p className="text-base text-[#5c606b] leading-relaxed">{activeLegal.intro}</p>
         </div>
       </section>
 
-      <section className="py-12 md:py-16 border-b border-[#DCE4EC]">
+      <section className="py-12 md:py-16 border-b border-[#e3e4e8]">
         <div className="max-w-[900px] mx-auto px-4 sm:px-6 space-y-8">
-          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#DCE4EC]">
+          <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#e3e4e8]">
             {[
               { path: '/politica-de-privacidad', label: 'Política de Privacidad' },
               { path: '/tratamiento-de-datos', label: 'Tratamiento de Datos (Ley 1581)' },
@@ -339,7 +339,7 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                 key={tab.path}
                 type="button"
                 onClick={() => onNavigate(tab.path)}
-                className="px-3.5 py-2 text-xs font-semibold rounded-[8px] border border-[#DCE4EC] bg-[#F4F7FA] hover:bg-[#10243A] hover:text-white text-[#10243A] transition-colors"
+                className="px-3.5 py-2 text-xs font-semibold rounded-[8px] border border-[#e3e4e8] bg-[#f6f6f8] hover:bg-[#0b1236] hover:text-white text-[#111a4a] transition-colors"
               >
                 {tab.label}
               </button>
@@ -350,10 +350,10 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
             {activeLegal.blocks.map((b, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-[#DCE4EC] rounded-[12px] p-6 space-y-2"
+                className="bg-white border border-[#e3e4e8] rounded-[8px] p-6 space-y-2"
               >
-                <h2 className="text-lg font-bold text-[#10243A]">{b.heading}</h2>
-                <p className="text-sm text-[#637386] leading-relaxed">{b.body}</p>
+                <h2 className="text-lg font-bold text-[#111a4a]">{b.heading}</h2>
+                <p className="text-sm text-[#5c606b] leading-relaxed">{b.body}</p>
               </div>
             ))}
           </div>

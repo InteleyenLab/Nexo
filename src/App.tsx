@@ -70,7 +70,7 @@ function IntakeModal({ onClose, children }: { onClose: () => void; children: Rea
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#10243A]/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#111a4a]/60 backdrop-blur-xs flex items-start sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -80,19 +80,19 @@ function IntakeModal({ onClose, children }: { onClose: () => void; children: Rea
         role="dialog"
         aria-modal="true"
         aria-labelledby="intake-dialog-title"
-        className="bg-white w-full max-w-2xl sm:rounded-[14px] shadow-xl border border-[#DCE4EC] overflow-hidden min-h-full sm:min-h-0 sm:my-8"
+        className="bg-white w-full max-w-2xl sm:rounded-[8px] shadow-[var(--shadow-float)] border border-[#e3e4e8] overflow-hidden min-h-full sm:min-h-0 sm:my-8"
       >
-        <div className="px-5 sm:px-6 py-4 bg-[#F4F7FA] border-b border-[#DCE4EC] flex items-center justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 bg-[#f6f6f8] border-b border-[#e3e4e8] flex items-center justify-between gap-4">
           <div>
-            <h2 id="intake-dialog-title" className="text-base font-bold text-[#10243A]">
+            <h2 id="intake-dialog-title" className="text-base font-bold text-[#111a4a]">
               Estudiar mi caso
             </h2>
-            <p className="text-xs text-[#637386]">Estudio inicial · 45 minutos virtual · $70.000</p>
+            <p className="text-xs text-[#5c606b]">Estudio inicial · 45 minutos virtual · $70.000</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center justify-center w-11 h-11 text-[#637386] hover:text-[#10243A] rounded-[8px] hover:bg-white transition-colors"
+            className="inline-flex items-center justify-center w-11 h-11 text-[#5c606b] hover:text-[#111a4a] rounded-[8px] hover:bg-white transition-colors"
             aria-label="Cerrar formulario"
           >
             <X className="w-5 h-5" aria-hidden="true" />

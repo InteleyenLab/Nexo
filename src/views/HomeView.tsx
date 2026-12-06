@@ -148,23 +148,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="bg-white">
       {/* 1. HERO */}
-      <section className="bg-[#F4F7FA] border-b border-[#DCE4EC]">
+      <section className="bg-[#f6f6f8] border-b border-[#e3e4e8]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
             <Eyebrow>Daños causados por terceros · Colombia</Eyebrow>
-            <h1 className="text-[30px] leading-[1.15] sm:text-[42px] font-extrabold text-[#10243A] tracking-tight">
+            <h1 className="text-[30px] leading-[1.15] sm:text-[42px] font-semibold text-[#111a4a] tracking-tight">
               Reclama los daños que te causó un tercero, con pruebas en orden y una ruta clara
             </h1>
-            <p className="text-base sm:text-lg text-[#3E4E60] leading-relaxed max-w-2xl">
+            <p className="text-base sm:text-lg text-[#3b3e47] leading-relaxed max-w-2xl">
               Si otro conductor, una obra vecina o un contratista dañó tu vehículo, tu vivienda o tu
               negocio, estudiamos tu caso en una sesión de 45 minutos, revisamos tus pruebas y te
               decimos con franqueza si es viable reclamar ante la aseguradora del responsable.
             </p>
 
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#10243A]" aria-label="Condiciones del estudio">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#111a4a]" aria-label="Condiciones del estudio">
               {['$70.000 · 45 min', 'Virtual en toda Colombia', 'Si no es viable, te lo decimos'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A6A1] shrink-0" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
                   {item}
                 </li>
               ))}
@@ -176,8 +176,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          <aside className="lg:col-span-5 bg-white border border-[#DCE4EC] rounded-[14px] p-6 sm:p-7 shadow-sm" aria-labelledby="hero-card-title">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#DCE4EC]">
+          <aside className="lg:col-span-5 bg-white border border-[#e3e4e8] rounded-[8px] p-6 sm:p-7 shadow-[var(--shadow-card)]" aria-labelledby="hero-card-title">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#e3e4e8]">
               <img
                 src="/assets/aistudio/NEXO_simbolo_v1.1_62f3847c.svg"
                 alt=""
@@ -188,7 +188,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   e.currentTarget.style.display = 'none';
                 }}
               />
-              <h2 id="hero-card-title" className="text-base font-bold text-[#10243A]">
+              <h2 id="hero-card-title" className="text-base font-bold text-[#111a4a]">
                 Lo que sales sabiendo en 45 minutos
               </h2>
             </div>
@@ -200,10 +200,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 ['Qué sigue', 'Tu siguiente paso concreto, con o sin nosotros.']
               ].map(([title, desc]) => (
                 <li key={title} className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="w-5 h-5 text-[#167e6c] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="text-sm font-bold text-[#10243A]">{title}</p>
-                    <p className="text-sm text-[#637386] leading-relaxed">{desc}</p>
+                    <p className="text-sm font-bold text-[#111a4a]">{title}</p>
+                    <p className="text-sm text-[#5c606b] leading-relaxed">{desc}</p>
                   </div>
                 </li>
               ))}
@@ -213,14 +213,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 2. SELECTOR DE SITUACIÓN */}
-      <section className="py-14 md:py-20 border-b border-[#DCE4EC]" aria-labelledby="situacion-title">
+      <section className="py-14 md:py-20 border-b border-[#e3e4e8]" aria-labelledby="situacion-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-8">
           <div className="max-w-3xl space-y-3">
             <Eyebrow>Qué reclamamos</Eyebrow>
-            <h2 id="situacion-title" className="text-2xl sm:text-3xl font-bold text-[#10243A]">
+            <h2 id="situacion-title" className="text-2xl sm:text-3xl font-bold text-[#111a4a]">
               ¿Qué te pasó?
             </h2>
-            <p className="text-base text-[#637386] leading-relaxed">
+            <p className="text-base text-[#5c606b] leading-relaxed">
               Elige la situación más parecida a la tuya. Revisamos daños materiales causados por otra
               persona o empresa; cada caso depende de los hechos, las pruebas y la póliza del responsable.
             </p>
@@ -230,25 +230,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {SITUATIONS.map(({ category, path, title, examples, Icon }) => (
               <article
                 key={title}
-                className="bg-white border border-[#DCE4EC] hover:border-[#1769AA] rounded-[12px] p-5 flex flex-col gap-4 transition-colors"
+                className="bg-white border border-[#e3e4e8] hover:border-[#111a4a] rounded-[8px] p-5 flex flex-col gap-4 transition-colors"
               >
-                <Icon className="w-7 h-7 text-[#1769AA]" aria-hidden="true" />
+                <Icon className="w-7 h-7 text-[#1e4199]" aria-hidden="true" />
                 <div className="space-y-1.5 flex-1">
-                  <h3 className="text-base font-bold text-[#10243A] leading-snug">{title}</h3>
-                  <p className="text-sm text-[#637386] leading-relaxed">{examples}</p>
+                  <h3 className="text-base font-bold text-[#111a4a] leading-snug">{title}</h3>
+                  <p className="text-sm text-[#5c606b] leading-relaxed">{examples}</p>
                 </div>
                 <div className="space-y-2">
                   <button
                     type="button"
                     onClick={() => startWithCategory(category)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 bg-[#F4F7FA] hover:bg-[#1769AA] hover:text-white text-[#10243A] text-sm font-semibold rounded-[8px] border border-[#DCE4EC] transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 bg-[#f6f6f8] hover:bg-[#0b1236] hover:text-white text-[#111a4a] text-sm font-semibold rounded-[8px] border border-[#e3e4e8] transition-colors"
                   >
                     Empezar con esta situación
                   </button>
                   <AppLink
                     to={path}
                     onNavigate={onNavigate}
-                    className="block text-center text-sm font-semibold text-[#1769AA] hover:underline py-1"
+                    className="block text-center text-sm font-semibold text-[#1e4199] hover:underline py-1"
                   >
                     Ver pruebas y alcance
                   </AppLink>
@@ -256,9 +256,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </article>
             ))}
           </div>
-          <p className="text-sm text-[#637386]">
+          <p className="text-sm text-[#5c606b]">
             ¿Tu caso es otro, como lesiones o daños a otros bienes?{' '}
-            <AppLink to="/que-reclamamos" onNavigate={onNavigate} className="font-semibold text-[#1769AA] underline">
+            <AppLink to="/que-reclamamos" onNavigate={onNavigate} className="font-semibold text-[#1e4199] underline">
               Mira todo lo que revisamos
             </AppLink>
             .
@@ -267,7 +267,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 3. QUÉ RECIBES POR $70.000 */}
-      <section className="py-14 md:py-20 bg-[#10243A] text-white" aria-labelledby="recibes-title">
+      <section className="py-14 md:py-20 bg-[#111a4a] text-white" aria-labelledby="recibes-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-7 space-y-6">
             <Eyebrow tone="light">Estudio inicial del caso</Eyebrow>
@@ -277,14 +277,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <ul className="space-y-3.5">
               {STUDY_OUTCOMES.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-base text-white/90">
-                  <CheckCircle2 className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" aria-hidden="true" />
+                  <CheckCircle2 className="w-5 h-5 text-[#167e6c] shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-            <PrimaryCta href={FORM_ANCHOR} className="hover:bg-white hover:text-[#10243A]" />
+            <PrimaryCta href={FORM_ANCHOR} className="hover:bg-white hover:text-[#111a4a]" />
           </div>
-          <div className="lg:col-span-5 bg-white/[0.06] border border-white/15 rounded-[12px] p-6 space-y-4 self-start">
+          <div className="lg:col-span-5 bg-white/[0.06] border border-white/15 rounded-[8px] p-6 space-y-4 self-start">
             <h3 className="text-lg font-bold">Lo que no hacemos</h3>
             <ul className="space-y-3">
               {NOT_DONE.map((item) => (
@@ -299,33 +299,33 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 4. CÓMO FUNCIONA EN 4 PASOS */}
-      <section className="py-14 md:py-20 border-b border-[#DCE4EC]" aria-labelledby="pasos-title">
+      <section className="py-14 md:py-20 border-b border-[#e3e4e8]" aria-labelledby="pasos-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
           <div className="max-w-3xl space-y-3">
             <Eyebrow>Cómo funciona</Eyebrow>
-            <h2 id="pasos-title" className="text-2xl sm:text-3xl font-bold text-[#10243A]">
+            <h2 id="pasos-title" className="text-2xl sm:text-3xl font-bold text-[#111a4a]">
               Cuatro pasos, sin letra pequeña
             </h2>
           </div>
           <ol className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-4">
             {STEPS.map((step, i) => (
               <li key={step.title} className="relative flex md:flex-col gap-4 md:gap-3">
-                <span className="w-10 h-10 shrink-0 rounded-full bg-[#1769AA] text-white text-base font-bold flex items-center justify-center tabular-nums" aria-hidden="true">
+                <span className="w-10 h-10 shrink-0 rounded-full bg-[#111a4a] text-white text-base font-bold flex items-center justify-center tabular-nums" aria-hidden="true">
                   {i + 1}
                 </span>
                 <div className="space-y-1">
-                  <h3 className="text-base font-bold text-[#10243A]">
+                  <h3 className="text-base font-bold text-[#111a4a]">
                     <span className="sr-only">Paso {i + 1}: </span>
                     {step.title}
                   </h3>
-                  <p className="text-sm text-[#637386] leading-relaxed">{step.desc}</p>
+                  <p className="text-sm text-[#5c606b] leading-relaxed">{step.desc}</p>
                 </div>
               </li>
             ))}
           </ol>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <PrimaryCta href={FORM_ANCHOR} />
-            <AppLink to="/como-funciona" onNavigate={onNavigate} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1769AA] hover:underline">
+            <AppLink to="/como-funciona" onNavigate={onNavigate} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1e4199] hover:underline">
               Ver el proceso completo
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </AppLink>
@@ -334,14 +334,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 5. CHECKLIST DE EVIDENCIAS */}
-      <section className="py-14 md:py-20 bg-[#F4F7FA] border-b border-[#DCE4EC]" aria-labelledby="checklist-title">
+      <section className="py-14 md:py-20 bg-[#f6f6f8] border-b border-[#e3e4e8]" aria-labelledby="checklist-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-8">
           <div className="max-w-3xl space-y-3">
             <Eyebrow>¿Aún no estás listo?</Eyebrow>
-            <h2 id="checklist-title" className="text-2xl sm:text-3xl font-bold text-[#10243A]">
+            <h2 id="checklist-title" className="text-2xl sm:text-3xl font-bold text-[#111a4a]">
               Qué guardar después de un daño causado por un tercero
             </h2>
-            <p className="text-base text-[#637386] leading-relaxed">
+            <p className="text-base text-[#5c606b] leading-relaxed">
               Marca lo que ya tienes y mira qué tan preparado está tu caso. No pedimos correo ni datos.
             </p>
           </div>
@@ -350,14 +350,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 6. CONFIANZA HONESTA */}
-      <section className="py-14 md:py-20 border-b border-[#DCE4EC]" aria-labelledby="confianza-title">
+      <section className="py-14 md:py-20 border-b border-[#e3e4e8]" aria-labelledby="confianza-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-8">
           <div className="max-w-3xl space-y-3">
             <Eyebrow>Por qué confiar</Eyebrow>
-            <h2 id="confianza-title" className="text-2xl sm:text-3xl font-bold text-[#10243A]">
+            <h2 id="confianza-title" className="text-2xl sm:text-3xl font-bold text-[#111a4a]">
               Transparencia antes que promesas
             </h2>
-            <p className="text-base text-[#637386] leading-relaxed">
+            <p className="text-base text-[#5c606b] leading-relaxed">
               Muchas reclamaciones válidas se frenan porque llegan incompletas: fotos sin placa visible,
               cotizaciones sin detalle, relatos confusos. Nuestro trabajo es que eso no te pase, sin
               prometerte lo que no depende de nosotros.
@@ -365,16 +365,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {TRUST.map(({ Icon, title, desc }) => (
-              <div key={title} className="border border-[#DCE4EC] rounded-[12px] p-6 space-y-3">
-                <Icon className="w-6 h-6 text-[#1769AA]" aria-hidden="true" />
-                <h3 className="text-base font-bold text-[#10243A]">{title}</h3>
-                <p className="text-sm text-[#637386] leading-relaxed">{desc}</p>
+              <div key={title} className="border border-[#e3e4e8] rounded-[8px] p-6 space-y-3">
+                <Icon className="w-6 h-6 text-[#1e4199]" aria-hidden="true" />
+                <h3 className="text-base font-bold text-[#111a4a]">{title}</h3>
+                <p className="text-sm text-[#5c606b] leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
-          <p className="text-sm text-[#637386]">
+          <p className="text-sm text-[#5c606b]">
             ¿Quieres saber quiénes somos?{' '}
-            <AppLink to="/sobre-nosotros" onNavigate={onNavigate} className="font-semibold text-[#1769AA] underline">
+            <AppLink to="/sobre-nosotros" onNavigate={onNavigate} className="font-semibold text-[#1e4199] underline">
               Conoce NEXO
             </AppLink>
             .
@@ -383,15 +383,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 7. DESPUÉS DEL ESTUDIO: ACOMPAÑAMIENTO */}
-      <section className="py-14 md:py-16 border-b border-[#DCE4EC]" aria-labelledby="acompanamiento-title">
+      <section className="py-14 md:py-16 border-b border-[#e3e4e8]" aria-labelledby="acompanamiento-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-          <div className="bg-[#F4F7FA] border border-[#DCE4EC] rounded-[14px] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6 justify-between">
+          <div className="bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6 justify-between">
             <div className="space-y-2 max-w-2xl">
               <Eyebrow>Después del estudio</Eyebrow>
-              <h2 id="acompanamiento-title" className="text-xl sm:text-2xl font-bold text-[#10243A]">
+              <h2 id="acompanamiento-title" className="text-xl sm:text-2xl font-bold text-[#111a4a]">
                 Si tu caso es viable, te acompañamos hasta la respuesta de la aseguradora
               </h2>
-              <p className="text-sm text-[#637386] leading-relaxed">
+              <p className="text-sm text-[#5c606b] leading-relaxed">
                 Ordenamos las pruebas, presentamos la reclamación según lo contratado y te explicamos cada
                 respuesta u oferta. Los honorarios se acuerdan por escrito antes de firmar.
               </p>
@@ -399,7 +399,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <AppLink
               to="/servicios/acompanamiento"
               onNavigate={onNavigate}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-11 text-sm font-semibold text-[#10243A] bg-white border border-[#DCE4EC] hover:border-[#1769AA] rounded-[10px] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-11 text-sm font-semibold text-[#111a4a] bg-white border border-[#e3e4e8] hover:border-[#111a4a] rounded-[8px] whitespace-nowrap"
             >
               Ver cómo funciona el acompañamiento
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -409,31 +409,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 8. FORMULARIO */}
-      <section id="estudiar-caso" className="scroll-mt-20 py-14 md:py-20 bg-[#F4F7FA] border-b border-[#DCE4EC]" aria-labelledby="formulario-title">
+      <section id="estudiar-caso" className="scroll-mt-20 py-14 md:py-20 bg-[#f6f6f8] border-b border-[#e3e4e8]" aria-labelledby="formulario-title">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-4 space-y-6">
             <div className="space-y-3">
               <Eyebrow>Empieza aquí</Eyebrow>
-              <h2 id="formulario-title" className="text-2xl sm:text-3xl font-bold text-[#10243A]">
+              <h2 id="formulario-title" className="text-2xl sm:text-3xl font-bold text-[#111a4a]">
                 Cuéntanos tu caso
               </h2>
-              <p className="text-base text-[#637386] leading-relaxed">
+              <p className="text-base text-[#5c606b] leading-relaxed">
                 Completa el formulario en 3 pasos. Revisamos la información y te contactamos para agendar
                 tu estudio inicial de 45 minutos.
               </p>
             </div>
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-[#10243A]">Qué pasa después</h3>
-              <ol className="space-y-2 text-sm text-[#3E4E60] list-decimal pl-5">
+              <h3 className="text-sm font-bold text-[#111a4a]">Qué pasa después</h3>
+              <ol className="space-y-2 text-sm text-[#3b3e47] list-decimal pl-5">
                 <li>Te escribimos por el canal que elijas.</li>
                 <li>Confirmas el pago de $70.000 y agendamos.</li>
                 <li>Hacemos la sesión virtual de 45 minutos.</li>
               </ol>
             </div>
-            <div className="flex items-start gap-3 border-t border-[#DCE4EC] pt-5">
-              <ShieldCheck className="w-5 h-5 text-[#16A6A1] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-sm text-[#637386] leading-relaxed">
-                <strong className="text-[#10243A]">Tus datos, protegidos.</strong> Solo pedimos lo necesario
+            <div className="flex items-start gap-3 border-t border-[#e3e4e8] pt-5">
+              <ShieldCheck className="w-5 h-5 text-[#167e6c] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-sm text-[#5c606b] leading-relaxed">
+                <strong className="text-[#111a4a]">Tus datos, protegidos.</strong> Solo pedimos lo necesario
                 para contactarte (Ley 1581 de 2012). No envíes cédulas ni historias clínicas en este paso.
               </p>
             </div>
@@ -459,24 +459,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="max-w-[860px] mx-auto px-4 sm:px-6 space-y-8">
           <div className="space-y-3">
             <Eyebrow>Respuestas claras</Eyebrow>
-            <h2 id="faq-title" className="text-2xl sm:text-3xl font-bold text-[#10243A]">
+            <h2 id="faq-title" className="text-2xl sm:text-3xl font-bold text-[#111a4a]">
               Preguntas frecuentes
             </h2>
           </div>
-          <div className="divide-y divide-[#DCE4EC] border-y border-[#DCE4EC]">
+          <div className="divide-y divide-[#e3e4e8] border-y border-[#e3e4e8]">
             {FAQS.map((item) => (
               <details key={item.q} className="group py-1">
-                <summary className="flex items-center justify-between gap-4 py-4 cursor-pointer list-none text-base font-semibold text-[#10243A] [&::-webkit-details-marker]:hidden">
+                <summary className="flex items-center justify-between gap-4 py-4 cursor-pointer list-none text-base font-semibold text-[#111a4a] [&::-webkit-details-marker]:hidden">
                   <span>{item.q}</span>
-                  <ChevronDown className="w-5 h-5 text-[#637386] shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  <ChevronDown className="w-5 h-5 text-[#5c606b] shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <p className="pb-5 text-sm text-[#3E4E60] leading-relaxed">{item.a}</p>
+                <p className="pb-5 text-sm text-[#3b3e47] leading-relaxed">{item.a}</p>
               </details>
             ))}
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <PrimaryCta href={FORM_ANCHOR} />
-            <AppLink to="/preguntas-frecuentes" onNavigate={onNavigate} className="text-sm font-semibold text-[#1769AA] hover:underline">
+            <AppLink to="/preguntas-frecuentes" onNavigate={onNavigate} className="text-sm font-semibold text-[#1e4199] hover:underline">
               Ver todas las preguntas
             </AppLink>
           </div>
