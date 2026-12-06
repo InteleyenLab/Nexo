@@ -189,9 +189,12 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                     <Mail className="w-4 h-4 text-[#1769AA] shrink-0 mt-1" />
                     <div>
                       <span className="font-bold text-[#10243A] block">Correo de orientación</span>
-                      <span className="text-[#637386] block mt-0.5">
+                      <a
+                        href="mailto:orientacion@nexoreclamaciones.co"
+                        className="text-[#1769AA] hover:underline block mt-0.5 font-medium"
+                      >
                         orientacion@nexoreclamaciones.co
-                      </span>
+                      </a>
                     </div>
                   </div>
 
