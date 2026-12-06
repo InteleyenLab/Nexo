@@ -59,7 +59,7 @@ export async function purgeExpired(pool, days = RETENTION_DAYS) {
   return result.affectedRows || 0;
 }
 
-export function createApp({ pool, distDir, canonicalHostname = new URL(SITE_URL).hostname }) {
+export function createApp({ pool, distDir, mailer = /** @type {any} */ (null), canonicalHostname = new URL(SITE_URL).hostname }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -142,6 +142,13 @@ export function createApp({ pool, distDir, canonicalHostname = new URL(SITE_URL)
 
     try {
       await pool.execute(sql, values);
+      // Fire-and-forget: a mail failure must never fail the submission.
+      if (mailer) {
+        Promise.allSettled([
+          mailer.notifyTeam({ referenceCode, data }),
+          mailer.confirmToUser({ referenceCode, data })
+        ]);
+      }
       res.status(201).json({ ok: true, referenceCode, createdAt: new Date().toISOString(), status: 'recibido' });
     } catch (error) {
       logError('Intake submission failed', error);
