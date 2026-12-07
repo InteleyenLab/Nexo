@@ -95,6 +95,12 @@ export async function ensureInternalSchema(pool) {
       CONSTRAINT fk_case_payments_submission FOREIGN KEY (submission_id) REFERENCES intake_submissions(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  const [payCols] = await pool.query(
+    "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'case_payments'"
+  );
+  if (!payCols.some((row) => row.COLUMN_NAME === 'checkout_url')) {
+    await pool.query('ALTER TABLE case_payments ADD COLUMN checkout_url VARCHAR(500) NULL');
+  }
   // starts_at is stored in UTC.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS case_appointments (

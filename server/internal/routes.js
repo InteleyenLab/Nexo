@@ -3,6 +3,7 @@ import { CHECKLISTS, ROLES, STAGE_IDS, checklistFor } from '../../shared/cases.j
 import { logError, rateLimit } from '../security.js';
 import { addOperationsRoutes } from './operations.js';
 import { addFinanceRoutes } from './finance.js';
+import { createMercadoPagoClient } from '../payments/mercadopago.js';
 import {
   generateTotpSecret,
   hashPassword,
@@ -528,7 +529,7 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
     res.json({ ok: true });
   }));
 
-  addOperationsRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase, mailer });
+  addOperationsRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase, mailer, mercadopago: createMercadoPagoClient(env) });
   addFinanceRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase });
 
   router.use((_req, res) => res.status(404).json({ ok: false, message: 'Ruta no encontrada.' }));

@@ -181,6 +181,14 @@ function PaymentBlock({ id, onChanged }: { id: string; onChanged: () => void }) 
     load();
     onChanged();
   };
+  const [link, setLink] = useState('');
+  const makeLink = async () => {
+    setError('');
+    const r = await api(`/cases/${id}/payments/mercadopago`, 'POST', { kind: 'estudio' });
+    if (!r.ok) return setError(r.data.message || 'No se pudo crear el link.');
+    setLink(r.data.url);
+    load();
+  };
 
   return (
     <section className={`${card} p-4 space-y-3`}>
@@ -201,6 +209,17 @@ function PaymentBlock({ id, onChanged }: { id: string; onChanged: () => void }) 
           <label className="text-xs text-[#5c606b]">Fecha de pago<input type="date" className={`${field} block`} value={form.paidOn} onChange={(e) => setForm({ ...form, paidOn: e.target.value })} /></label>
           <button className={btn} onClick={() => submit(false)}>Registrar</button>
           <button className={btnPrimary} onClick={() => submit(true)}>Registrar y confirmar</button>
+        </div>
+      )}
+      {data.canManage && data.mercadopagoEnabled && (
+        <div className="border-t border-[#f0f0f3] pt-3 space-y-2">
+          <button className={btn} onClick={makeLink}>Generar link de Mercado Pago</button>
+          {link && (
+            <p className="text-xs text-[#5c606b] break-all">
+              {link}
+              <br />Envíalo con la plantilla "Link de pago". El pago se confirma solo cuando Mercado Pago lo aprueba.
+            </p>
+          )}
         </div>
       )}
       <Message text={error} />
@@ -293,7 +312,8 @@ function AppointmentBlock({ id, onChanged }: { id: string; onChanged: () => void
 
 const TEMPLATE_CHOICES: Array<[string, string]> = [
   ['primer_contacto', 'Primer contacto'],
-  ['datos_pago', 'Datos para pagar el estudio'],
+  ['datos_pago', 'Datos para pagar el estudio (transferencia)'],
+  ['link_pago', 'Link de pago (Mercado Pago)'],
   ['confirmar_cita', 'Confirmar la cita'],
   ['pedir_documentos', 'Pedir documentos pendientes'],
   ['aviso_avance', 'Aviso de avance']

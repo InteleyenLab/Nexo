@@ -49,7 +49,7 @@ const whatsappLink = (phone) => {
 };
 
 export function addOperationsRoutes(router, ctx) {
-  const { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase, mailer } = ctx;
+  const { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase, mailer, mercadopago = null } = ctx;
   const money = requireRole('gerencia', 'administracion');
 
   // ---------------- Reminders (called by a server cron job; the Node process sleeps when idle) ----------------
@@ -116,6 +116,7 @@ export function addOperationsRoutes(router, ctx) {
       ok: true,
       payments: rows.map(paymentJson),
       studyPrice: Number(settings.study_price),
+      mercadopagoEnabled: Boolean(mercadopago),
       canManage: ['gerencia', 'administracion'].includes(req.user.role)
     });
   }));
@@ -141,6 +142,38 @@ export function addOperationsRoutes(router, ctx) {
     await logEvent(c.id, req.user.id, 'pago', `${kind} ${confirm ? 'confirmado' : 'registrado'}: $${amount.toLocaleString('es-CO')}`);
     if (confirm && kind === 'estudio') await advanceAfterPayment(c);
     res.status(201).json({ ok: true, id: result.insertId });
+  }));
+
+  // Payment link (Mercado Pago). The payment is confirmed automatically by the webhook.
+  router.post('/cases/:id/payments/mercadopago', auth, money, wrap(async (req, res) => {
+    if (!mercadopago) return res.status(503).json({ ok: false, message: 'Mercado Pago aún no está configurado.' });
+    const c = await fetchCase(req, res);
+    if (!c) return;
+    const kind = req.body?.kind === 'honorario' ? 'honorario' : 'estudio';
+    const settings = await getSettings(pool);
+    const amount = Number(req.body?.amountCop || (kind === 'estudio' ? settings.study_price : 0));
+    if (!Number.isInteger(amount) || amount < 1000 || amount > 2_000_000_000) {
+      return res.status(422).json({ ok: false, message: 'Revisa el valor del pago.' });
+    }
+    const [result] = await pool.execute(
+      "INSERT INTO case_payments (submission_id, kind, amount_cop, method, status, registered_by) VALUES (?, ?, ?, 'mercadopago', 'pendiente', ?)",
+      [c.id, kind, amount, req.user.id]
+    );
+    try {
+      const { url } = await mercadopago.createPreference({
+        paymentId: result.insertId,
+        amount,
+        title: kind === 'estudio' ? 'Estudio inicial · NEXO Reclamaciones' : 'Honorarios · NEXO Reclamaciones',
+        email: c.email || undefined
+      });
+      await pool.execute('UPDATE case_payments SET checkout_url = ? WHERE id = ?', [url, result.insertId]);
+      await logEvent(c.id, req.user.id, 'pago', `link de Mercado Pago generado: $${amount.toLocaleString('es-CO')}`);
+      res.status(201).json({ ok: true, url });
+    } catch (error) {
+      await pool.execute('DELETE FROM case_payments WHERE id = ?', [result.insertId]);
+      logError('Mercado Pago link failed', error);
+      res.status(502).json({ ok: false, message: 'No se pudo crear el link de pago. Intenta de nuevo.' });
+    }
   }));
 
   async function advanceAfterPayment(c) {
@@ -296,7 +329,7 @@ export function addOperationsRoutes(router, ctx) {
     }
     const c = await fetchCase(req, res);
     if (!c) return null;
-    const allowed = canWorkCase(req.user, c) || (req.user.role === 'administracion' && templateId === 'datos_pago');
+    const allowed = canWorkCase(req.user, c) || (req.user.role === 'administracion' && ['datos_pago', 'link_pago'].includes(templateId));
     if (!allowed) {
       res.status(403).json({ ok: false, message: 'Toma el caso para enviar mensajes.' });
       return null;
@@ -314,12 +347,25 @@ export function addOperationsRoutes(router, ctx) {
       res.status(409).json({ ok: false, message: 'Primero agenda la cita.' });
       return null;
     }
+    let paymentUrl = '';
+    if (templateId === 'link_pago') {
+      const [links] = await pool.execute(
+        "SELECT checkout_url FROM case_payments WHERE submission_id = ? AND method = 'mercadopago' AND status = 'pendiente' AND checkout_url IS NOT NULL ORDER BY id DESC LIMIT 1",
+        [c.id]
+      );
+      if (!links[0]) {
+        res.status(409).json({ ok: false, message: 'Primero genera el link de Mercado Pago.' });
+        return null;
+      }
+      paymentUrl = links[0].checkout_url;
+    }
     const [done] = await pool.execute('SELECT item_key FROM case_checklist WHERE submission_id = ? AND done = 1', [c.id]);
     const doneKeys = new Set(done.map((row) => row.item_key));
     const rendered = renderTemplate(templateId, {
       firstName: String(c.full_name).split(' ')[0],
       referenceCode: c.reference_code,
       settings,
+      paymentUrl,
       appointmentText: appts[0] ? formatBogota(new Date(appts[0].starts_iso)) : '',
       missingDocuments: checklistFor(c.category).filter(([key]) => !doneKeys.has(key)).map(([, label]) => label)
     });
