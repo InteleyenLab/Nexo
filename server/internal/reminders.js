@@ -31,7 +31,7 @@ export async function sendDueReminders(pool, mailer) {
         text: [
           `Hola ${String(row.full_name).split(' ')[0]},`,
           '',
-          `Te recordamos tu estudio inicial de 45 minutos: ${formatBogota(new Date(row.starts_iso))}.`,
+          `Te recordamos tu estudio inicial de 45 minutos: ${formatBogota(new Date(row.starts_iso)).replace(/\.$/, '')}.`,
           'Ten a la mano las fotos, cotizaciones y documentos del caso que ya tengas.',
           'Si necesitas cambiar la hora, respóndenos por este medio.',
           '',
