@@ -428,7 +428,14 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
 
     if (updates.length === 0) return res.status(422).json({ ok: false, message: 'Nada que cambiar.' });
     await pool.execute(`UPDATE intake_submissions SET ${updates.join(', ')} WHERE id = ?`, [...params, c.id]);
-    if (assignedTo !== undefined) await logEvent(c.id, req.user.id, 'asignación', params[0] === null ? 'sin responsable' : `responsable #${params[0]}`);
+    if (assignedTo !== undefined) {
+      let who = 'sin responsable';
+      if (params[0] !== null) {
+        const [named] = await pool.execute('SELECT name FROM staff_users WHERE id = ?', [params[0]]);
+        who = `responsable: ${named[0]?.name || 'otra persona'}`;
+      }
+      await logEvent(c.id, req.user.id, 'asignación', who);
+    }
     if (status !== undefined) await logEvent(c.id, req.user.id, 'etapa', `${c.status} → ${status}`);
     res.json({ ok: true });
   }));
@@ -456,7 +463,8 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
        ON DUPLICATE KEY UPDATE done = VALUES(done), updated_by = VALUES(updated_by)`,
       [c.id, key, done, req.user.id]
     );
-    await logEvent(c.id, req.user.id, 'documento', `${key}: ${done ? 'recibido' : 'pendiente'}`);
+    const label = checklistFor(c.category).find(([k]) => k === key)[1];
+    await logEvent(c.id, req.user.id, 'documento', `${label}: ${done ? 'recibido' : 'pendiente'}`);
     res.json({ ok: true });
   }));
 
