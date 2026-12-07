@@ -132,13 +132,14 @@ export function addOperationsRoutes(router, ctx) {
     const reference = String(body.transferReference || '').trim().slice(0, 80) || null;
     const note = String(body.note || '').trim().slice(0, 255) || null;
     const confirm = body.confirm === true;
+    const kind = body.kind === 'honorario' ? 'honorario' : 'estudio';
     const [result] = await pool.execute(
       `INSERT INTO case_payments (submission_id, kind, amount_cop, transfer_reference, paid_on, note, status, registered_by, confirmed_by, confirmed_at)
-       VALUES (?, 'estudio', ?, ?, ?, ?, ?, ?, ?, ${confirm ? 'UTC_TIMESTAMP()' : 'NULL'})`,
-      [c.id, amount, reference, paidOn, note, confirm ? 'confirmado' : 'pendiente', req.user.id, confirm ? req.user.id : null]
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ${confirm ? 'UTC_TIMESTAMP()' : 'NULL'})`,
+      [c.id, kind, amount, reference, paidOn, note, confirm ? 'confirmado' : 'pendiente', req.user.id, confirm ? req.user.id : null]
     );
-    await logEvent(c.id, req.user.id, 'pago', `${confirm ? 'confirmado' : 'registrado'}: $${amount.toLocaleString('es-CO')}`);
-    if (confirm) await advanceAfterPayment(c);
+    await logEvent(c.id, req.user.id, 'pago', `${kind} ${confirm ? 'confirmado' : 'registrado'}: $${amount.toLocaleString('es-CO')}`);
+    if (confirm && kind === 'estudio') await advanceAfterPayment(c);
     res.status(201).json({ ok: true, id: result.insertId });
   }));
 
@@ -156,7 +157,7 @@ export function addOperationsRoutes(router, ctx) {
       return res.status(422).json({ ok: false, message: 'Estado no válido.' });
     }
     const [rows] = await pool.execute(
-      'SELECT p.id, p.submission_id, s.status AS case_status FROM case_payments p JOIN intake_submissions s ON s.id = p.submission_id WHERE p.id = ?',
+      'SELECT p.id, p.kind, p.submission_id, s.status AS case_status FROM case_payments p JOIN intake_submissions s ON s.id = p.submission_id WHERE p.id = ?',
       [id]
     );
     if (!rows[0]) return res.status(404).json({ ok: false, message: 'Pago no encontrado.' });
@@ -165,7 +166,7 @@ export function addOperationsRoutes(router, ctx) {
       [status, status === 'confirmado' ? req.user.id : null, id]
     );
     await logEvent(rows[0].submission_id, req.user.id, 'pago', `marcado como ${status}`);
-    if (status === 'confirmado') await advanceAfterPayment({ id: rows[0].submission_id, status: rows[0].case_status });
+    if (status === 'confirmado' && rows[0].kind === 'estudio') await advanceAfterPayment({ id: rows[0].submission_id, status: rows[0].case_status });
     res.json({ ok: true });
   }));
 

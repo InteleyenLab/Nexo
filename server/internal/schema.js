@@ -120,4 +120,19 @@ export async function ensureInternalSchema(pool) {
       svalue VARCHAR(500) NOT NULL DEFAULT ''
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS case_fees (
+      submission_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+      model VARCHAR(16) NOT NULL,
+      status VARCHAR(16) NOT NULL DEFAULT 'propuesta',
+      fixed_cop INT UNSIGNED NOT NULL DEFAULT 0,
+      percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+      claim_amount_cop BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      recovered_cop BIGINT UNSIGNED NOT NULL DEFAULT 0,
+      note VARCHAR(255) NULL,
+      updated_by BIGINT UNSIGNED NULL,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      CONSTRAINT fk_case_fees_submission FOREIGN KEY (submission_id) REFERENCES intake_submissions(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 }
