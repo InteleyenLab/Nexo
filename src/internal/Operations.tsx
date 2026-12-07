@@ -160,6 +160,7 @@ function PaymentBlock({ id, onChanged }: { id: string; onChanged: () => void }) 
   const [data, setData] = useState<any>(null);
   const [form, setForm] = useState({ amountCop: '', transferReference: '', paidOn: '' });
   const [error, setError] = useState('');
+  const [link, setLink] = useState('');
   const load = useCallback(() => { api(`/cases/${id}/payments`).then((r) => r.ok && setData(r.data)); }, [id]);
   useEffect(load, [load]);
   if (!data) return null;
@@ -182,7 +183,6 @@ function PaymentBlock({ id, onChanged }: { id: string; onChanged: () => void }) 
     load();
     onChanged();
   };
-  const [link, setLink] = useState('');
   const makeLink = async () => {
     setError('');
     const r = await api(`/cases/${id}/payments/mercadopago`, 'POST', { kind: 'estudio' });

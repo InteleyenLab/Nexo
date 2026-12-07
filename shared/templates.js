@@ -77,7 +77,7 @@ export function renderTemplate(id, ctx) {
     case 'confirmar_cita':
       return {
         subject: `Tu estudio inicial está agendado (${ctx.referenceCode})`,
-        body: [hi, '', `Confirmamos tu estudio inicial: ${ctx.appointmentText}.`, 'Será una sesión virtual de 45 minutos. Ten a la mano las fotos, cotizaciones y documentos del caso que ya tengas.', 'No envíes cédulas ni historias clínicas por correo o WhatsApp: si las necesitamos, te indicamos un canal seguro.', ...sign, '', legal].join('\n')
+        body: [hi, '', `Confirmamos tu estudio inicial: ${String(ctx.appointmentText).replace(/\.$/, '')}.`, 'Será una sesión virtual de 45 minutos. Ten a la mano las fotos, cotizaciones y documentos del caso que ya tengas.', 'No envíes cédulas ni historias clínicas por correo o WhatsApp: si las necesitamos, te indicamos un canal seguro.', ...sign, '', legal].join('\n')
       };
     case 'pedir_documentos':
       return {
