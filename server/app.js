@@ -220,7 +220,10 @@ export function createApp({ pool, distDir, mailer = /** @type {any} */ (null), c
 
   // Internal app: same bundle, never indexed, no public content.
   app.get(/^\/interno(\/.*)?$/, (_req, res) => {
-    const html = readTemplate().replace('</head>', '<meta name="robots" content="noindex, nofollow"><title>NEXO · Interno</title></head>');
+    const html = readTemplate()
+      .replace(/<title>.*?<\/title>/s, '')
+      .replace(/<meta name="description"[^>]*>/, '')
+      .replace('</head>', '<meta name="robots" content="noindex, nofollow"><title>NEXO · Interno</title></head>');
     res.type('html').set('X-Robots-Tag', 'noindex, nofollow').send(html);
   });
 
