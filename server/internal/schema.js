@@ -73,4 +73,51 @@ export async function ensureInternalSchema(pool) {
       INDEX idx_case_events_submission (submission_id, created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+
+  // ---- Phase 2: payments, appointments, settings ----
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS case_payments (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      submission_id BIGINT UNSIGNED NOT NULL,
+      kind VARCHAR(16) NOT NULL DEFAULT 'estudio',
+      amount_cop INT UNSIGNED NOT NULL,
+      method VARCHAR(16) NOT NULL DEFAULT 'transferencia',
+      transfer_reference VARCHAR(80) NULL,
+      paid_on DATE NULL,
+      note VARCHAR(255) NULL,
+      status VARCHAR(16) NOT NULL DEFAULT 'pendiente',
+      registered_by BIGINT UNSIGNED NULL,
+      confirmed_by BIGINT UNSIGNED NULL,
+      confirmed_at DATETIME NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_case_payments_submission (submission_id),
+      INDEX idx_case_payments_status (status),
+      CONSTRAINT fk_case_payments_submission FOREIGN KEY (submission_id) REFERENCES intake_submissions(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  // starts_at is stored in UTC.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS case_appointments (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      submission_id BIGINT UNSIGNED NOT NULL,
+      advisor_id BIGINT UNSIGNED NOT NULL,
+      starts_at DATETIME NOT NULL,
+      status VARCHAR(16) NOT NULL DEFAULT 'programada',
+      decision VARCHAR(16) NULL,
+      summary TEXT NULL,
+      reminder_24_sent TINYINT(1) NOT NULL DEFAULT 0,
+      reminder_2_sent TINYINT(1) NOT NULL DEFAULT 0,
+      created_by BIGINT UNSIGNED NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_case_appointments_start (starts_at),
+      INDEX idx_case_appointments_advisor (advisor_id, starts_at),
+      CONSTRAINT fk_case_appointments_submission FOREIGN KEY (submission_id) REFERENCES intake_submissions(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      skey VARCHAR(40) NOT NULL PRIMARY KEY,
+      svalue VARCHAR(500) NOT NULL DEFAULT ''
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 }
