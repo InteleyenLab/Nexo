@@ -127,6 +127,37 @@ export async function ensureInternalSchema(pool) {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS allies (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(120) NOT NULL,
+      kind VARCHAR(16) NOT NULL,
+      city VARCHAR(60) NOT NULL,
+      contact_name VARCHAR(120) NULL,
+      phone VARCHAR(30) NULL,
+      email VARCHAR(120) NULL,
+      notes VARCHAR(500) NULL,
+      active TINYINT(1) NOT NULL DEFAULT 1,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_allies_city_kind (city, kind)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS case_referrals (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      submission_id BIGINT UNSIGNED NOT NULL,
+      ally_id BIGINT UNSIGNED NOT NULL,
+      status VARCHAR(16) NOT NULL DEFAULT 'derivado',
+      note VARCHAR(255) NULL,
+      created_by BIGINT UNSIGNED NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      INDEX idx_case_referrals_submission (submission_id),
+      INDEX idx_case_referrals_ally (ally_id),
+      CONSTRAINT fk_case_referrals_submission FOREIGN KEY (submission_id) REFERENCES intake_submissions(id) ON DELETE CASCADE,
+      CONSTRAINT fk_case_referrals_ally FOREIGN KEY (ally_id) REFERENCES allies(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS case_fees (
       submission_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
       model VARCHAR(16) NOT NULL,

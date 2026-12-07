@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api, CATEGORY_LABELS } from './api';
 import type { StaffUser } from './AuthScreens';
 import { FeeBlock } from './Finance';
+import { ReferralBlock } from './Allies';
 
 const card = 'bg-white border border-[#e3e4e8] rounded-[8px]';
 const btn =
@@ -375,6 +376,7 @@ export function CaseOperations({ id, user, canWork, onChanged }: { id: string; u
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <PaymentBlock id={id} onChanged={onChanged} />
       <AppointmentBlock id={id} onChanged={onChanged} />
+      {user.role !== 'administracion' && <ReferralBlock id={id} onChanged={onChanged} />}
       {user.role !== 'asesor' && <FeeBlock id={id} onChanged={onChanged} />}
       {canMessage && <MessagesBlock id={id} />}
     </div>
