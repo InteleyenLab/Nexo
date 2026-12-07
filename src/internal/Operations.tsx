@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, CATEGORY_LABELS } from './api';
 import type { StaffUser } from './AuthScreens';
+import { FeeBlock } from './Finance';
 
 const card = 'bg-white border border-[#e3e4e8] rounded-[8px]';
 const btn =
@@ -99,7 +100,7 @@ export function PaymentsView({ go }: { go: (to: string) => void }) {
               <tr key={p.id} className="border-b border-[#f0f0f3]">
                 <td className="p-3 font-mono text-xs"><a href={`/interno/casos/${p.caseId}`} onClick={(e) => { e.preventDefault(); go(`/interno/casos/${p.caseId}`); }}>{p.referenceCode}</a></td>
                 <td className="p-3 font-medium text-[#111a4a]">{p.fullName}</td>
-                <td className="p-3">{money(p.amountCop)}</td>
+                <td className="p-3">{money(p.amountCop)} <span className="text-xs text-[#5c606b]">{p.kind === 'honorario' ? 'honorarios' : 'estudio'}</span></td>
                 <td className="p-3">{p.transferReference || '—'}</td>
                 <td className="p-3">{p.paidOn || '—'}</td>
                 <td className="p-3 text-right space-x-2">
@@ -185,13 +186,13 @@ function PaymentBlock({ id, onChanged }: { id: string; onChanged: () => void }) 
     <section className={`${card} p-4 space-y-3`}>
       <h2 className="font-semibold text-[#111a4a]">Pago del estudio ({money(data.studyPrice)})</h2>
       <ul className="space-y-1 text-sm">
-        {data.payments.map((p: any) => (
+        {data.payments.filter((p: any) => p.kind === 'estudio').map((p: any) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
             <span>{money(p.amountCop)} · {STATUS_TEXT[p.status]}{p.transferReference ? ` · ref. ${p.transferReference}` : ''}</span>
             {data.canManage && p.status !== 'confirmado' && <button className={btn} onClick={() => mark(p.id, 'confirmado')}>Confirmar</button>}
           </li>
         ))}
-        {data.payments.length === 0 && <li className="text-[#5c606b]">Aún no hay pagos registrados.</li>}
+        {data.payments.filter((p: any) => p.kind === 'estudio').length === 0 && <li className="text-[#5c606b]">Aún no hay pagos registrados.</li>}
       </ul>
       {data.canManage && (
         <div className="flex flex-wrap items-end gap-2 border-t border-[#f0f0f3] pt-3">
@@ -354,6 +355,7 @@ export function CaseOperations({ id, user, canWork, onChanged }: { id: string; u
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <PaymentBlock id={id} onChanged={onChanged} />
       <AppointmentBlock id={id} onChanged={onChanged} />
+      {user.role !== 'asesor' && <FeeBlock id={id} onChanged={onChanged} />}
       {canMessage && <MessagesBlock id={id} />}
     </div>
   );

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { STAGES } from '../../shared/cases.js';
 import { api, CATEGORY_LABELS, formatDate, URGENCY_LABELS } from './api';
 import { AuthScreens, StaffUser } from './AuthScreens';
+import { ReportsView } from './Finance';
 import { AgendaView, CaseOperations, PaymentsView, SettingsView } from './Operations';
 
 type Nav = (to: string) => void;
@@ -427,6 +428,7 @@ export default function InternalApp() {
   else if (url.pathname === '/interno/embudo') view = <Pipeline go={go} />;
   else if (url.pathname === '/interno/agenda') view = <AgendaView go={go} />;
   else if (url.pathname === '/interno/cobros' && user.role !== 'asesor') view = <PaymentsView go={go} />;
+  else if (url.pathname === '/interno/reportes' && user.role !== 'asesor') view = <ReportsView />;
   else if (url.pathname === '/interno/ajustes' && user.role === 'gerencia') view = <SettingsView />;
   else if (url.pathname === '/interno/equipo' && user.role === 'gerencia') view = <Team />;
   else view = <Dashboard go={go} />;
@@ -436,7 +438,7 @@ export default function InternalApp() {
     ['/interno/solicitudes', 'Solicitudes'],
     ['/interno/embudo', 'Embudo'],
     ['/interno/agenda', 'Agenda'],
-    ...(user.role !== 'asesor' ? ([['/interno/cobros', 'Cobros']] as Array<[string, string]>) : []),
+    ...(user.role !== 'asesor' ? ([['/interno/cobros', 'Cobros'], ['/interno/reportes', 'Reportes']] as Array<[string, string]>) : []),
     ...(user.role === 'gerencia'
       ? ([['/interno/equipo', 'Equipo'], ['/interno/ajustes', 'Ajustes']] as Array<[string, string]>)
       : [])
