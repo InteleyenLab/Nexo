@@ -363,7 +363,14 @@ function Team() {
                 <td className="p-3">{u.email}</td>
                 <td className="p-3">{u.roleLabel}</td>
                 <td className="p-3">{!u.active ? 'Desactivado' : !u.activated ? 'Invitación pendiente' : u.twoFactor ? 'Activo · 2 pasos' : 'Falta 2 pasos'}</td>
-                <td className="p-3 text-right">
+                <td className="p-3 text-right space-x-2">
+                  {u.active && !u.activated && (
+                    <button className={btn} onClick={async () => {
+                      const r = await api(`/users/${u.id}/invite`, 'POST');
+                      if (r.ok) setInvite({ url: r.data.inviteUrl, emailed: r.data.emailed });
+                      else setError(r.data.message || 'No se pudo generar la invitación.');
+                    }}>Nueva invitación</button>
+                  )}
                   <button className={btn} onClick={async () => { await api(`/users/${u.id}`, 'PATCH', { active: !u.active }); load(); }}>
                     {u.active ? 'Desactivar' : 'Activar'}
                   </button>

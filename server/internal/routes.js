@@ -516,6 +516,31 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
     res.status(201).json({ ok: true, inviteUrl, emailed });
   }));
 
+  // New invitation link for someone who has not created a password yet (the old link stops working).
+  router.post('/users/:id/invite', auth, requireRole('gerencia'), wrap(async (req, res) => {
+    const id = toId(req.params.id);
+    if (!id) return res.status(404).json({ ok: false });
+    const [rows] = await pool.execute('SELECT id, email, name, role, password_hash FROM staff_users WHERE id = ? AND active = 1', [id]);
+    const user = rows[0];
+    if (!user) return res.status(404).json({ ok: false, message: 'Usuario no encontrado.' });
+    if (user.password_hash) return res.status(409).json({ ok: false, message: 'Esa persona ya activó su cuenta.' });
+    const token = randomToken();
+    await pool.execute('UPDATE staff_users SET invite_token_hash = ?, invite_expires_at = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 48 HOUR) WHERE id = ?', [sha256(token), id]);
+    const base = env.APP_URL || 'https://www.nexoreclamaciones.com';
+    const inviteUrl = `${base.replace(/\/$/, '')}/interno/activar?token=${token}`;
+    let emailed = false;
+    if (mailer?.sendInvite) {
+      try {
+        await mailer.sendInvite({ to: user.email, name: user.name, url: inviteUrl });
+        emailed = true;
+      } catch (error) {
+        logError('Invite email failed', error);
+      }
+    }
+    await logEvent(null, req.user.id, 'usuario', `invitación reenviada a #${id}`);
+    res.json({ ok: true, inviteUrl, emailed });
+  }));
+
   router.patch('/users/:id', auth, requireRole('gerencia'), wrap(async (req, res) => {
     const id = toId(req.params.id);
     if (!id) return res.status(404).json({ ok: false });
