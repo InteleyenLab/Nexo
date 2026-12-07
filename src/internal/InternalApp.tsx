@@ -5,6 +5,8 @@ import { AuthScreens, StaffUser } from './AuthScreens';
 import { ReportsView } from './Finance';
 import { AlliesView } from './Allies';
 import { Shell } from './Shell';
+import { DashboardView } from './Dashboard';
+import { CompanyView } from './Company';
 import { DeleteCase, NewCaseView } from './Manage';
 import { AgendaView, CaseOperations, PaymentsView, SettingsView } from './Operations';
 
@@ -87,7 +89,7 @@ function Inbox({ go, search, user }: { go: Nav; search: string; user: StaffUser 
   const params = new URLSearchParams(search);
   const [status, setStatus] = useState(params.get('status') || '');
   const [assigned, setAssigned] = useState(params.get('assigned') || '');
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(params.get('q') || '');
   const query = `?${new URLSearchParams({ ...(status && { status }), ...(assigned && { assigned }), ...(q && { q }) })}`;
   const { cases, error } = useCases(query);
 
@@ -400,6 +402,7 @@ export default function InternalApp() {
   const [user, setUser] = useState<StaffUser | null>(null);
   const [checked, setChecked] = useState(false);
   const [staff, setStaff] = useState<any[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
 
   const go: Nav = useCallback((to) => {
     window.history.pushState(null, '', to);
@@ -421,6 +424,14 @@ export default function InternalApp() {
   }, []);
 
   useEffect(() => {
+    if (user) {
+      api('/modules').then((r) => {
+        if (r.ok) setHidden(Object.entries(r.data.modules as Record<string, boolean>).filter(([, on]) => !on).map(([id]) => id));
+      });
+    }
+  }, [user]);
+
+  useEffect(() => {
     if (user?.role === 'gerencia') api('/users').then((r) => r.ok && setStaff(r.data.users));
   }, [user]);
 
@@ -440,10 +451,11 @@ export default function InternalApp() {
   else if (url.pathname === '/interno/reportes' && user.role !== 'asesor') view = <ReportsView />;
   else if (url.pathname === '/interno/ajustes' && user.role === 'gerencia') view = <SettingsView />;
   else if (url.pathname === '/interno/equipo' && user.role === 'gerencia') view = <Team />;
-  else view = <Dashboard go={go} />;
+  else if (url.pathname === '/interno/empresa' && user.role === 'gerencia') view = <CompanyView user={user} />;
+  else view = <DashboardView go={go} user={user} />;
 
   return (
-    <Shell user={user} pathname={url.pathname} go={go} onLogout={async () => { await api('/logout', 'POST'); setUser(null); go('/interno'); }}>
+    <Shell user={user} pathname={url.pathname} go={go} hiddenModules={hidden} onLogout={async () => { await api('/logout', 'POST'); setUser(null); go('/interno'); }}>
       {view}
     </Shell>
   );

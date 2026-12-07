@@ -5,6 +5,8 @@ import { addOperationsRoutes } from './operations.js';
 import { addFinanceRoutes } from './finance.js';
 import { addAlliesRoutes } from './allies.js';
 import { addManageRoutes } from './manage.js';
+import { addDashboardRoutes } from './dashboard.js';
+import { addCompanyRoutes } from './company.js';
 import { createMercadoPagoClient } from '../payments/mercadopago.js';
 import {
   generateTotpSecret,
@@ -533,6 +535,8 @@ export function createInternalRouter({ pool, mailer = /** @type {any} */ (null),
 
   addOperationsRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase, mailer, mercadopago: createMercadoPagoClient(env) });
   addFinanceRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase });
+  addDashboardRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase });
+  addCompanyRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase });
   addManageRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase });
   addAlliesRoutes(router, { pool, auth, wrap, requireRole, logEvent, fetchCase, canWorkCase });
 

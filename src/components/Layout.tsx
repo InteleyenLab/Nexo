@@ -8,6 +8,7 @@ import {
   Shield,
   ChevronRight,
   ExternalLink,
+  Lock,
   Trash2
 } from 'lucide-react';
 import {
@@ -125,6 +126,14 @@ export const Layout: React.FC<LayoutProps> = ({
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="/interno"
+              rel="nofollow"
+              className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-[#111a4a] border border-[#c9ccd6] hover:bg-[#f6f6f8] rounded-[8px] transition-colors whitespace-nowrap"
+            >
+              <Lock className="w-4 h-4" aria-hidden="true" />
+              Acceso equipo
+            </a>
             <button
               type="button"
               onClick={onOpenIntakeModal}
@@ -171,6 +180,14 @@ export const Layout: React.FC<LayoutProps> = ({
                 );
               })}
             </ul>
+            <a
+              href="/interno"
+              rel="nofollow"
+              className="mt-3 w-full px-3 py-3 rounded-[8px] text-base font-medium flex items-center gap-2 text-[#111a4a] border border-[#e3e4e8]"
+            >
+              <Lock className="w-4 h-4" aria-hidden="true" />
+              Acceso equipo
+            </a>
           </nav>
         )}
       </header>
@@ -263,7 +280,10 @@ export const Layout: React.FC<LayoutProps> = ({
               indemnizaciones, montos ni plazos. Las actuaciones reservadas por ley se derivan a abogados
               habilitados.
             </p>
-            <div className="shrink-0 tabular-nums">© {new Date().getFullYear()} NEXO Reclamaciones</div>
+            <div className="shrink-0 tabular-nums flex items-center gap-4">
+              <a href="/interno" rel="nofollow" className="underline-offset-2 hover:underline">Acceso equipo</a>
+              <span>© {new Date().getFullYear()} NEXO Reclamaciones</span>
+            </div>
           </div>
         </div>
       </footer>
