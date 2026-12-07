@@ -4,6 +4,8 @@ import { api, CATEGORY_LABELS, formatDate, URGENCY_LABELS } from './api';
 import { AuthScreens, StaffUser } from './AuthScreens';
 import { ReportsView } from './Finance';
 import { AlliesView } from './Allies';
+import { Shell } from './Shell';
+import { DeleteCase, NewCaseView } from './Manage';
 import { AgendaView, CaseOperations, PaymentsView, SettingsView } from './Operations';
 
 type Nav = (to: string) => void;
@@ -81,7 +83,7 @@ function useCases(query: string) {
   return { cases, error, reload: load };
 }
 
-function Inbox({ go, search }: { go: Nav; search: string }) {
+function Inbox({ go, search, user }: { go: Nav; search: string; user: StaffUser }) {
   const params = new URLSearchParams(search);
   const [status, setStatus] = useState(params.get('status') || '');
   const [assigned, setAssigned] = useState(params.get('assigned') || '');
@@ -91,7 +93,10 @@ function Inbox({ go, search }: { go: Nav; search: string }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-[#111a4a]">Solicitudes</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold text-[#111a4a]">Solicitudes</h1>
+        {user.role !== 'administracion' && <button className={btnPrimary} onClick={() => go('/interno/nuevo')}>+ Nuevo caso</button>}
+      </div>
       <div className="flex flex-wrap gap-2">
         <select aria-label="Etapa" className={field} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Todas las etapas</option>
@@ -316,6 +321,7 @@ function CaseView({ id, user, staff, go }: { id: string; user: StaffUser; staff:
           </ul>
         </section>
       </div>
+      {user.role === 'gerencia' && <DeleteCase id={id} referenceCode={c.referenceCode} go={go} />}
     </div>
   );
 }
@@ -425,8 +431,9 @@ export default function InternalApp() {
   const caseMatch = url.pathname.match(/^\/interno\/casos\/(\d+)$/);
   let view: React.ReactNode;
   if (caseMatch) view = <CaseView id={caseMatch[1]} user={user} staff={staff} go={go} />;
-  else if (url.pathname === '/interno/solicitudes') view = <Inbox key={url.search} go={go} search={url.search} />;
+  else if (url.pathname === '/interno/solicitudes') view = <Inbox key={url.search} go={go} search={url.search} user={user} />;
   else if (url.pathname === '/interno/embudo') view = <Pipeline go={go} />;
+  else if (url.pathname === '/interno/nuevo') view = <NewCaseView user={user} go={go} />;
   else if (url.pathname === '/interno/agenda') view = <AgendaView go={go} />;
   else if (url.pathname === '/interno/cobros' && user.role !== 'asesor') view = <PaymentsView go={go} />;
   else if (url.pathname === '/interno/aliados' && user.role !== 'administracion') view = <AlliesView user={user} />;
@@ -435,38 +442,9 @@ export default function InternalApp() {
   else if (url.pathname === '/interno/equipo' && user.role === 'gerencia') view = <Team />;
   else view = <Dashboard go={go} />;
 
-  const links: Array<[string, string]> = [
-    ['/interno', 'Tablero'],
-    ['/interno/solicitudes', 'Solicitudes'],
-    ['/interno/embudo', 'Embudo'],
-    ['/interno/agenda', 'Agenda'],
-    ...(user.role !== 'administracion' ? ([['/interno/aliados', 'Aliados']] as Array<[string, string]>) : []),
-    ...(user.role !== 'asesor' ? ([['/interno/cobros', 'Cobros'], ['/interno/reportes', 'Reportes']] as Array<[string, string]>) : []),
-    ...(user.role === 'gerencia'
-      ? ([['/interno/equipo', 'Equipo'], ['/interno/ajustes', 'Ajustes']] as Array<[string, string]>)
-      : [])
-  ];
-
   return (
-    <div className="min-h-screen bg-[#f6f6f8]">
-      <header className="bg-white border-b border-[#e3e4e8]">
-        <div className="max-w-[1200px] mx-auto px-4 h-14 flex items-center justify-between gap-4">
-          <nav aria-label="Principal" className="flex items-center gap-1 overflow-x-auto">
-            <span className="font-bold text-[#111a4a] mr-3">NEXO</span>
-            {links.map(([to, label]) => (
-              <a key={to} href={to} onClick={(e) => { e.preventDefault(); go(to); }}
-                className={`px-3 py-1.5 rounded-[8px] text-sm font-medium ${url.pathname === to ? 'bg-[#eef1fa] text-[#1e4199]' : 'text-[#5c606b] hover:bg-[#f6f6f8]'}`}>
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3 text-sm shrink-0">
-            <span className="hidden sm:inline text-[#5c606b]">{user.name} · {user.roleLabel}</span>
-            <button className={btn} onClick={async () => { await api('/logout', 'POST'); setUser(null); go('/interno'); }}>Salir</button>
-          </div>
-        </div>
-      </header>
-      <main className="max-w-[1200px] mx-auto px-4 py-6">{view}</main>
-    </div>
+    <Shell user={user} pathname={url.pathname} go={go} onLogout={async () => { await api('/logout', 'POST'); setUser(null); go('/interno'); }}>
+      {view}
+    </Shell>
   );
 }
