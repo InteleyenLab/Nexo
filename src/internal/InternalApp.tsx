@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { STAGES } from '../../shared/cases.js';
 import { api, CATEGORY_LABELS, formatDate, URGENCY_LABELS } from './api';
 import { AuthScreens, StaffUser } from './AuthScreens';
+import { AgendaView, CaseOperations, PaymentsView, SettingsView } from './Operations';
 
 type Nav = (to: string) => void;
 const stageLabel = (id: string) => STAGES.find((s) => s.id === id)?.label || id;
@@ -279,6 +280,8 @@ function CaseView({ id, user, staff, go }: { id: string; user: StaffUser; staff:
         </section>
       </div>
 
+      <CaseOperations id={id} user={user} canWork={canWork} onChanged={load} />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className={`${card} p-4`}>
           <h2 className="font-semibold text-[#111a4a] mb-2">Notas internas</h2>
@@ -422,6 +425,9 @@ export default function InternalApp() {
   if (caseMatch) view = <CaseView id={caseMatch[1]} user={user} staff={staff} go={go} />;
   else if (url.pathname === '/interno/solicitudes') view = <Inbox key={url.search} go={go} search={url.search} />;
   else if (url.pathname === '/interno/embudo') view = <Pipeline go={go} />;
+  else if (url.pathname === '/interno/agenda') view = <AgendaView go={go} />;
+  else if (url.pathname === '/interno/cobros' && user.role !== 'asesor') view = <PaymentsView go={go} />;
+  else if (url.pathname === '/interno/ajustes' && user.role === 'gerencia') view = <SettingsView />;
   else if (url.pathname === '/interno/equipo' && user.role === 'gerencia') view = <Team />;
   else view = <Dashboard go={go} />;
 
@@ -429,7 +435,11 @@ export default function InternalApp() {
     ['/interno', 'Tablero'],
     ['/interno/solicitudes', 'Solicitudes'],
     ['/interno/embudo', 'Embudo'],
-    ...(user.role === 'gerencia' ? ([['/interno/equipo', 'Equipo']] as Array<[string, string]>) : [])
+    ['/interno/agenda', 'Agenda'],
+    ...(user.role !== 'asesor' ? ([['/interno/cobros', 'Cobros']] as Array<[string, string]>) : []),
+    ...(user.role === 'gerencia'
+      ? ([['/interno/equipo', 'Equipo'], ['/interno/ajustes', 'Ajustes']] as Array<[string, string]>)
+      : [])
   ];
 
   return (

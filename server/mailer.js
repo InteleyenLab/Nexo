@@ -91,6 +91,18 @@ export function createMailer(env = process.env, transportFactory = nodemailer.cr
       });
     },
 
+    /** Sends a staff-written or template message to a client. Throws on failure so the caller can report it. */
+    async sendCaseMessage({ to, subject, text }) {
+      await transport.sendMail({
+        from,
+        to,
+        replyTo: internalTo || undefined,
+        subject,
+        text,
+        html: text.split('\n').map((line) => (line ? `<p>${escapeHtml(line)}</p>` : '')).join('')
+      });
+    },
+
     /** Confirms receipt to the person who sent the form (only if they gave an email). */
     async confirmToUser({ referenceCode, data }) {
       if (!data.email) return;
