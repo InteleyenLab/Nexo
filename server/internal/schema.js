@@ -172,4 +172,23 @@ export async function ensureInternalSchema(pool) {
       CONSTRAINT fk_case_fees_submission FOREIGN KEY (submission_id) REFERENCES intake_submissions(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS services (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(120) NOT NULL,
+      description VARCHAR(500) NULL,
+      pricing_model VARCHAR(16) NOT NULL DEFAULT 'por_definir',
+      base_cop INT UNSIGNED NOT NULL DEFAULT 0,
+      percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+      active TINYINT(1) NOT NULL DEFAULT 1,
+      sort_order INT NOT NULL DEFAULT 0,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  // One initial row, only when the catalog is empty. No other prices are invented.
+  await pool.query(`
+    INSERT INTO services (name, description, pricing_model, base_cop, percent, active, sort_order)
+    SELECT 'Estudio inicial (45 min)', 'Sesión de orientación inicial con un asesor.', 'fijo', 70000, 0, 1, 0
+    FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM services)
+  `);
 }
