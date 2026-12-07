@@ -7,6 +7,7 @@ import { escapeHtml, getAgentPage, renderAgentHtml, renderAgentMarkdown, renderJ
 import { canonicalHost, logError, rateLimit, securityHeaders } from './security.js';
 import { PURGEABLE_STAGES } from '../shared/cases.js';
 import { createInternalRouter } from './internal/routes.js';
+import { createMercadoPagoWebhook } from './payments/mercadopago.js';
 
 export const RETENTION_DAYS = 365;
 
@@ -164,6 +165,7 @@ export function createApp({ pool, distDir, mailer = /** @type {any} */ (null), c
   });
 
   app.use('/api/internal', createInternalRouter({ pool, mailer }));
+  app.use('/api/payments/mercadopago', createMercadoPagoWebhook({ pool }));
 
   app.use('/api', (_req, res) => res.status(404).json({ ok: false, message: 'API route not found.' }));
 

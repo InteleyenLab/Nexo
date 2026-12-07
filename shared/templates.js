@@ -16,6 +16,7 @@ export const DEFAULT_STUDY_PRICE = 70000;
 export const TEMPLATES = {
   primer_contacto: 'Primer contacto',
   datos_pago: 'Datos para pagar el estudio',
+  link_pago: 'Link de pago (Mercado Pago)',
   confirmar_cita: 'Confirmar la cita',
   pedir_documentos: 'Pedir documentos pendientes',
   aviso_avance: 'Aviso de avance'
@@ -58,6 +59,21 @@ export function renderTemplate(id, ctx) {
         ].join('\n')
       };
     }
+    case 'link_pago':
+      return {
+        subject: `Link para pagar tu estudio inicial (${ctx.referenceCode})`,
+        body: [
+          hi,
+          '',
+          `Puedes pagar tu estudio inicial de 45 minutos (${price}) con tarjeta, PSE o Nequi en este enlace seguro de Mercado Pago:`,
+          ctx.paymentUrl,
+          '',
+          'El enlace vence en 7 días. Al confirmarse el pago, agendamos tu sesión. No necesitas enviarnos comprobante.',
+          ...sign,
+          '',
+          legal
+        ].join('\n')
+      };
     case 'confirmar_cita':
       return {
         subject: `Tu estudio inicial está agendado (${ctx.referenceCode})`,
