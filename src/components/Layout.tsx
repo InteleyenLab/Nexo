@@ -293,6 +293,7 @@ export const Layout: React.FC<LayoutProps> = ({
                 <MessageSquare className="w-4 h-4 text-[#167e6c]" aria-hidden="true" />
                 Escribir por WhatsApp
               </a>
+              <p className="text-xs text-white/80">También recibimos llamadas al 312 826 5080.</p>
             </div>
 
             <nav aria-label="Qué reclamamos" className="md:col-span-3 space-y-3">
