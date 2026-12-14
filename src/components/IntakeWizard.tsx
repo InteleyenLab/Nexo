@@ -21,6 +21,8 @@ import {
 const SUBMIT_ERROR =
   'No pudimos enviar tu caso. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.';
 
+const STEP2_FIELDS = ['fullName', 'phone', 'city', 'briefDescription', 'incidentDate'];
+
 const CHANNEL_LABELS: Record<IntakeDraft['preferredChannel'], string> = {
   whatsapp: 'WhatsApp',
   llamada: 'llamada',
@@ -110,7 +112,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
       newErrors.briefDescription = 'Cuéntanos un poco más (mínimo 15 caracteres).';
     }
     const shared = validateIntake({ ...draft, privacyConsent: true, sensitiveDataConsent: true }).errors;
-    for (const key of ['fullName', 'phone', 'email', 'city', 'briefDescription', 'incidentDate', 'insurerName', 'incidentType']) {
+    for (const key of STEP2_FIELDS) {
       if (shared[key] && !newErrors[key]) newErrors[key] = shared[key];
     }
     setErrors(newErrors);
@@ -259,7 +261,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyCode(lastSubmitted.referenceCode)}
-                className="text-xs text-[#1e4199] hover:underline inline-flex items-center gap-1 min-h-8"
+                className="text-xs text-[#1e4199] hover:underline inline-flex items-center gap-1 min-h-11 px-2 cursor-pointer rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a]"
                 aria-label={copiedCode ? 'Código copiado' : 'Copiar código'}
               >
                 {copiedCode ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -299,7 +301,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('/guias/como-organizar-evidencias-y-cronologia')}
-            className="text-sm font-semibold text-[#1e4199] underline"
+            className="text-sm font-semibold text-[#1e4199] underline min-h-11 cursor-pointer rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a]"
           >
             Ver cómo organizar tus pruebas
           </button>
@@ -310,7 +312,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
             href={lastSubmitted.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-[#16845B] hover:bg-[#126B49] text-white text-sm font-semibold rounded-[8px] transition-colors"
+            className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-11 bg-[#16845B] hover:bg-[#126B49] text-white text-sm font-semibold rounded-[8px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a]"
           >
             <MessageSquare className="w-4 h-4" aria-hidden="true" />
             <span>Enviar resumen por WhatsApp</span>
@@ -320,7 +322,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
           <button
             type="button"
             onClick={handleResetNew}
-            className="px-4 py-3 text-sm font-medium text-[#111a4a] hover:bg-[#f6f6f8] border border-[#e3e4e8] rounded-[8px] transition-colors whitespace-nowrap"
+            className="px-4 py-3 min-h-11 text-sm font-medium text-[#111a4a] hover:bg-[#f6f6f8] border border-[#8b8f9b] rounded-[8px] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a]"
           >
             Registrar otro caso
           </button>
@@ -343,7 +345,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
   });
 
   const inputClass =
-    'w-full px-3.5 py-2.5 min-h-11 text-base sm:text-sm text-[#111a4a] bg-white border border-[#cbcccf] rounded-[8px] focus:outline-none focus:border-[#111a4a] focus:ring-2 focus:ring-[#111a4a]/25 aria-[invalid=true]:border-[#B3261E]';
+    'w-full px-3.5 py-2.5 min-h-11 text-base sm:text-sm text-[#111a4a] bg-white border border-[#767a86] rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a] focus:border-[#111a4a] aria-[invalid=true]:border-[#B3261E]';
   const labelClass = 'block text-sm font-semibold text-[#111a4a] mb-1.5';
   const stepTitleClass = 'text-lg md:text-xl font-bold text-[#111a4a] focus:outline-none';
 
@@ -353,15 +355,15 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
     options: { id: string; label: string }[]
   ) => (
     <fieldset>
-      <legend className={labelClass}>{legend}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <legend id={`${uid}-${name}-legend`} className={labelClass}>{legend}</legend>
+      <div role="radiogroup" aria-labelledby={`${uid}-${name}-legend`} className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
         {options.map((opt) => {
           const checked = draft[name] === opt.id;
           return (
             <label
               key={opt.id}
-              className={`flex items-center justify-center min-h-11 px-2 text-sm font-semibold rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#111a4a] ${
-                checked ? 'border-[#111a4a] bg-[#111a4a]/10 text-[#111a4a]' : 'border-[#e3e4e8] bg-white text-[#3b3e47]'
+              className={`flex items-center justify-center min-h-11 px-2 text-sm font-semibold rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#111a4a] ${
+                checked ? 'border-[#111a4a] bg-[#111a4a]/10 text-[#111a4a]' : 'border-[#8b8f9b] bg-white text-[#3b3e47]'
               }`}
             >
               <input
@@ -407,19 +409,21 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   }}
                   disabled={item.num > draft.step}
                   aria-current={isActive ? 'step' : undefined}
-                  className={`w-full text-left p-2.5 rounded-[8px] border transition-colors ${
+                  aria-label={`Paso ${item.num}: ${item.label}${isDone ? ' (completado)' : ''}`}
+                  className={`w-full min-h-11 text-left p-2.5 rounded-[8px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a] ${
                     isActive
                       ? 'border-[#111a4a] bg-[#111a4a]/5 text-[#111a4a]'
                       : isDone
                       ? 'border-[#44b48b]/50 bg-[#f6f6f8] text-[#111a4a] cursor-pointer'
-                      : 'border-[#e3e4e8] bg-white text-[#5c606b] cursor-not-allowed'
+                      : 'border-[#8b8f9b] bg-white text-[#5c606b] cursor-not-allowed'
                   }`}
                 >
                   <span className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-semibold truncate">
-                      {item.num}. {item.label}
+                    <span className="text-xs font-semibold truncate" aria-hidden="true">
+                      {item.num}
+                      <span className="hidden sm:inline">. {item.label}</span>
                     </span>
-                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#167e6c] shrink-0" aria-label="completado" />}
+                    {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#167e6c] shrink-0" role="img" aria-label="completado" />}
                   </span>
                 </button>
               </li>
@@ -433,7 +437,7 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
         {draft.step === 1 && (
           <fieldset className="space-y-5">
             <legend className="mb-4">
-              <h3 ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
+              <h3 id={`${uid}-step1-title`} ref={stepHeadingRef} tabIndex={-1} className={stepTitleClass}>
                 ¿Qué tipo de daño quieres que revisemos?
               </h3>
               <span className="block text-sm text-[#5c606b] mt-1">
@@ -441,16 +445,16 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
               </span>
             </legend>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-describedby={errors.category ? `${uid}-category-error` : undefined}>
+            <div role="radiogroup" aria-labelledby={`${uid}-step1-title`} className="grid grid-cols-1 sm:grid-cols-2 gap-3" aria-describedby={errors.category ? `${uid}-category-error` : undefined}>
               {DAMAGE_CATEGORIES.map((cat) => {
                 const selected = draft.category === cat.id;
                 return (
                   <label
                     key={cat.id}
-                    className={`block p-4 rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#111a4a] ${
+                    className={`block p-4 rounded-[8px] border cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#111a4a] ${
                       selected
                         ? 'border-[#111a4a] bg-[#111a4a]/[0.05] ring-1 ring-[#111a4a]'
-                        : 'border-[#e3e4e8] hover:border-[#111a4a]/40 bg-white'
+                        : 'border-[#8b8f9b] hover:border-[#111a4a] bg-white'
                     }`}
                   >
                     <span className="flex items-start gap-3">
@@ -511,7 +515,18 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                 Escríbelo con tus palabras. No adjuntes cédulas ni historias clínicas aquí; si las
                 necesitamos, te las pedimos después por un canal seguro.
               </p>
+              <p className="text-xs text-[#5c606b] mt-2">* obligatorio</p>
             </div>
+
+            {(() => {
+              const orphan = Object.entries(errors).find(([key]) => !STEP2_FIELDS.includes(key));
+              return orphan ? (
+                <div role="alert" tabIndex={-1} className="flex items-center gap-2 text-sm text-[#B3261E] bg-[#B3261E]/5 p-3 rounded-[8px] border border-[#B3261E]/20">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{orphan[1]}</span>
+                </div>
+              ) : null;
+            })()}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -571,14 +586,15 @@ export const IntakeWizard: React.FC<IntakeWizardProps> = ({
                   Fecha aproximada del hecho
                 </label>
                 <input
-                  id={`${uid}-incidentDate`}
+                  {...fieldA11y('incidentDate')}
                   type="date"
                   autoComplete="off"
-                  aria-describedby={`${uid}-incidentDate-help`}
+                  aria-describedby={[errors.incidentDate ? `${uid}-incidentDate-error` : '', `${uid}-incidentDate-help`].filter(Boolean).join(' ')}
                   value={draft.incidentDate}
                   onChange={(e) => onUpdateDraft({ incidentDate: e.target.value })}
                   className={inputClass}
                 />
+                {fieldError('incidentDate')}
                 <span id={`${uid}-incidentDate-help`} className="text-xs text-[#5c606b] mt-1 block">
                   Si no recuerdas el día exacto, pon una fecha aproximada.
                 </span>

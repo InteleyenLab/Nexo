@@ -43,6 +43,11 @@
 
   h1 {
     letter-spacing: -0.03em;
+    font-size: clamp(2rem, 4vw + 1rem, 3.25rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 2vw + 1rem, 2.25rem);
   }
 
   a, button {
@@ -53,6 +58,19 @@
     outline: 2px solid var(--nexo-cobalt);
     outline-offset: 2px;
   }
+
+  /* Sobre fondos navy el anillo cobalto no se ve: foco blanco. */
+  footer :focus-visible,
+  .bg-\[\#111a4a\] :focus-visible,
+  .bg-\[\#111a4a\]:focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+@theme {
+  --color-nexo-navy: #111a4a;
+  --color-nexo-cobalt: #1e4199;
+  --color-nexo-canvas: #f6f6f8;
 }
 
 .tabular-nums {

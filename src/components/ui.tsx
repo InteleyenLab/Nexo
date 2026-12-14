@@ -9,7 +9,10 @@ export const GENERAL_WHATSAPP_MESSAGE =
   'Hola, NEXO Reclamaciones. Un tercero me causó un daño y quiero saber si puedo reclamar.';
 
 const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111a4a]';
+  'focus-visible:outline-2 focus-visible:outline-offset-2';
+
+/** Clases del botón secundario: borde visible, sin inversión de color al hover. */
+export const SECONDARY_BUTTON_CLASSES = `inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px] border border-[#767a86] hover:border-[#111a4a] transition-colors text-center ${FOCUS_RING}`;
 
 const PRIMARY_CLASSES = `nexo-cta inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-11 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] transition-colors ${FOCUS_RING}`;
 const WHATSAPP_CLASSES = `inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-11 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px] border border-[#e3e4e8] transition-colors ${FOCUS_RING}`;
@@ -75,7 +78,7 @@ export const WhatsAppCta: React.FC<{ message?: string; label?: string; className
     rel="noopener noreferrer"
     className={`${WHATSAPP_CLASSES} ${className}`}
   >
-    <MessageSquare className="w-4 h-4 text-[#16845B] shrink-0" aria-hidden="true" />
+    <MessageSquare className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
     <span>{label}</span>
     <span className="sr-only">(se abre en una pestaña nueva)</span>
   </a>
@@ -86,7 +89,7 @@ export const Eyebrow: React.FC<{ children: React.ReactNode; tone?: 'blue' | 'tea
   tone = 'blue'
 }) => (
   <p
-    className={`text-xs font-bold tracking-wider uppercase ${
+    className={`text-xs font-semibold tracking-normal ${
       tone === 'light' ? 'text-[#94efb7]' : tone === 'teal' ? 'text-[#167e6c]' : 'text-[#1e4199]'
     }`}
   >
