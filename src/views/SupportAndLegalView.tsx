@@ -174,9 +174,9 @@ export const SupportAndLegalView: React.FC<SupportAndLegalViewProps> = ({
                   <div className="flex items-start gap-3">
                     <MessageSquare className="w-4 h-4 text-[#16845B] shrink-0 mt-1" aria-hidden="true" />
                     <div>
-                      <span className="font-semibold text-[#111a4a] block">WhatsApp Business</span>
+                      <span className="font-semibold text-[#111a4a] block">WhatsApp y llamadas · 312 826 5080</span>
                       <span className="text-[#5c606b] block mt-0.5">
-                        Atención inicial, agendamiento de orientación y seguimiento de casos activos.
+                        Atención inicial, agendamiento de orientación y seguimiento de casos activos. Este mismo número recibe llamadas.
                       </span>
                       <a
                         href={buildWhatsAppUrl(

@@ -203,7 +203,7 @@ const pages = {
     description: 'Cuéntanos tu caso en 3 minutos y agenda un estudio inicial virtual de 45 minutos. Atendemos en toda Colombia por formulario, WhatsApp o correo.',
     h1: 'Cuéntanos tu caso y agenda tu estudio inicial',
     intro: 'Completa el formulario o escríbenos. Te contactamos para agendar la sesión virtual de 45 minutos.',
-    sections: [['Canales', `Formulario de evaluación en este sitio o correo ${CONTACT_EMAIL}.`]]
+    sections: [['Canales', `Formulario de evaluación en este sitio, WhatsApp o llamada al +57 312 826 5080, o correo ${CONTACT_EMAIL}.`]]
   },
   '/politica-de-privacidad': {
     type: 'legal',
@@ -266,7 +266,7 @@ export function getAgentPage(pathname) {
 export function renderAgentHtml(page) {
   const navigation = links.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join(' · ');
   const sections = page.sections.map(([heading, body]) => `<section><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join('');
-  return `<main><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.intro)}</p>${sections}<nav aria-label="Navegación principal">${navigation}</nav><p>Contacto: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p></main>`;
+  return `<main data-agent-content><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.intro)}</p>${sections}<nav aria-label="Navegación principal">${navigation}</nav><p>Contacto: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p></main>`;
 }
 
 export function renderAgentMarkdown(pathname, page) {
