@@ -118,7 +118,7 @@ export interface IntakeSubmission extends IntakeDraft {
   whatsappUrl: string;
 }
 
-export const WHATSAPP_NUMBER = '573000000000'; // Canal oficial WhatsApp Business NEXO
+export const WHATSAPP_NUMBER = '573128265080'; // Canal oficial WhatsApp Business NEXO
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
