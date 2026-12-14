@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Menu,
   X,
@@ -19,6 +19,9 @@ import {
 import { AppLink, GENERAL_WHATSAPP_MESSAGE, STUDY_CTA_LABEL } from './ui';
 import { formatSubmittedAt } from './IntakeWizard';
 
+const DRAWER_FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 interface LayoutProps {
   currentPath: string;
   onNavigate: (path: string) => void;
@@ -38,6 +41,57 @@ export const Layout: React.FC<LayoutProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [casesDrawerOpen, setCasesDrawerOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const casesTriggerRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  // Menú móvil: Escape lo cierra y devuelve el foco al botón.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [mobileMenuOpen]);
+
+  // Drawer: Escape, trampa de foco y foco devuelto al disparador.
+  useEffect(() => {
+    if (!casesDrawerOpen) return;
+    const trigger = casesTriggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCasesDrawerOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !drawerRef.current) return;
+      const items = Array.from(drawerRef.current.querySelectorAll<HTMLElement>(DRAWER_FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (items.length === 0) return;
+      const firstEl = items[0];
+      const lastEl = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === firstEl || !drawerRef.current.contains(active))) {
+        event.preventDefault();
+        lastEl.focus();
+      } else if (!event.shiftKey && (active === lastEl || !drawerRef.current.contains(active))) {
+        event.preventDefault();
+        firstEl.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus?.();
+    };
+  }, [casesDrawerOpen]);
 
   const navItems = [
     { label: 'Inicio', path: '/' },
@@ -69,14 +123,14 @@ export const Layout: React.FC<LayoutProps> = ({
 
   const footerLink = (to: string, label: string) => (
     <li key={to}>
-      <AppLink to={to} onNavigate={onNavigate} className="hover:text-white hover:underline transition-colors">
+      <AppLink to={to} onNavigate={onNavigate} className="inline-block py-1.5 hover:text-white hover:underline transition-colors">
         {label}
       </AppLink>
     </li>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#111a4a] pb-[72px] lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-white text-[#111a4a] pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-0">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:bg-white focus:text-[#111a4a] focus:rounded-[8px] focus:shadow"
@@ -84,7 +138,7 @@ export const Layout: React.FC<LayoutProps> = ({
         Saltar al contenido
       </a>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#e3e4e8]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 md:h-18 flex items-center justify-between gap-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
           <AppLink
             to="/"
             onNavigate={(path) => {
@@ -98,6 +152,7 @@ export const Layout: React.FC<LayoutProps> = ({
               src="/assets/aistudio/NEXO_logo_v1.1_9589b3fe.svg"
               alt=""
               referrerPolicy="no-referrer"
+              fetchPriority="high"
               className="h-8 md:h-10 w-auto object-contain"
               width={140}
               height={40}
@@ -126,24 +181,17 @@ export const Layout: React.FC<LayoutProps> = ({
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <a
-              href="/interno"
-              rel="nofollow"
-              className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-[#111a4a] border border-[#c9ccd6] hover:bg-[#f6f6f8] rounded-[8px] transition-colors whitespace-nowrap"
-            >
-              <Lock className="w-4 h-4" aria-hidden="true" />
-              Acceso equipo
-            </a>
             <button
               type="button"
               onClick={onOpenIntakeModal}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-white bg-[#111a4a] hover:bg-[#0b1236] rounded-[8px] transition-colors whitespace-nowrap"
+              className="hidden lg:inline-flexitems-center gap-2 px-4 py-2.5 min-h-11 text-sm font-semibold text-white bg-[#111a4a] hover:bg-[#0b1236] rounded-[8px] transition-colors whitespace-nowrap"
             >
               {STUDY_CTA_LABEL}
             </button>
 
             <button
               type="button"
+              ref={menuButtonRef}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden inline-flex items-center justify-center w-11 h-11 text-[#111a4a] hover:bg-[#f6f6f8] rounded-[8px] border border-[#e3e4e8]"
               aria-label={mobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
@@ -156,7 +204,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
 
         {mobileMenuOpen && (
-          <nav id="mobile-navigation" aria-label="Menú móvil" className="lg:hidden bg-white border-b border-[#e3e4e8] px-4 pt-3 pb-5">
+          <nav id="mobile-navigation" aria-label="Menú móvil" className="lg:hidden bg-white border-b border-[#e3e4e8] px-4 pt-3 pb-5 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
             <ul className="space-y-1">
               {[...navItems, { label: 'Preguntas frecuentes', path: '/preguntas-frecuentes' }, { label: 'Contacto', path: '/contacto' }].map((item) => {
                 const active = isActivePath(item.path);
@@ -194,7 +242,7 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {submittedCases.length > 0 && (
         <div className="bg-[#f6f6f8] border-b border-[#e3e4e8]">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4 text-xs">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
             <div className="flex items-center gap-2 text-[#111a4a]">
               <FolderCheck className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
               <span>
@@ -204,8 +252,9 @@ export const Layout: React.FC<LayoutProps> = ({
             </div>
             <button
               type="button"
+              ref={casesTriggerRef}
               onClick={() => setCasesDrawerOpen(true)}
-              className="font-semibold text-[#1e4199] hover:underline whitespace-nowrap shrink-0"
+              className="font-semibold text-[#1e4199] hover:underline min-h-11 inline-flex items-center"
             >
               Ver mis solicitudes
             </button>
@@ -213,7 +262,7 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       )}
 
-      <main id="contenido" className="flex-1">{children}</main>
+      <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
 
       <footer className="bg-[#111a4a] text-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 md:py-16">
@@ -225,6 +274,8 @@ export const Layout: React.FC<LayoutProps> = ({
                   alt="NEXO Reclamaciones"
                   referrerPolicy="no-referrer"
                   className="h-7 w-auto object-contain"
+                  width={140}
+                  height={28}
                   loading="lazy"
                 />
               </div>
@@ -288,24 +339,12 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       </footer>
 
-      {/* WhatsApp flotante (escritorio) */}
-      <a
-        href={buildWhatsAppUrl(getContextualWhatsAppMessage())}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Escribir a NEXO Reclamaciones por WhatsApp (se abre en una pestaña nueva)"
-        className="hidden lg:inline-flex fixed bottom-5 right-5 z-30 items-center gap-2.5 px-4 py-3 bg-[#111a4a] hover:bg-[#0b1236] text-white text-sm font-semibold rounded-[8px] shadow-[var(--shadow-card)] border border-white/15 transition-colors"
-      >
-        <MessageSquare className="w-4 h-4 text-[#167e6c] shrink-0" aria-hidden="true" />
-        <span>WhatsApp</span>
-      </a>
-
       {/* Barra fija móvil */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#111a4a] border-t border-white/10 px-3 py-2.5 flex items-center gap-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={onOpenIntakeModal}
-          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px]"
+          className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 bg-white hover:bg-[#f6f6f8] text-[#111a4a] text-sm font-semibold rounded-[8px] focus-visible:outline-white"
         >
           {STUDY_CTA_LABEL}
         </button>
@@ -314,7 +353,7 @@ export const Layout: React.FC<LayoutProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Escribir por WhatsApp (se abre en una pestaña nueva)"
-          className="inline-flex items-center justify-center w-12 h-12 rounded-[8px] bg-[#16845B] hover:bg-[#126B49] text-white shrink-0"
+          className="inline-flex items-center justify-center w-12 h-12 rounded-[8px] bg-[#16845B] hover:bg-[#126B49] text-white shrink-0 focus-visible:outline-white"
         >
           <MessageSquare className="w-5 h-5" aria-hidden="true" />
         </a>
@@ -322,8 +361,8 @@ export const Layout: React.FC<LayoutProps> = ({
 
       {/* Modal / Drawer de Solicitudes Registradas en la Sesión */}
       {casesDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-[#111a4a]/60 backdrop-blur-xs flex justify-end" onClick={(e) => { if (e.target === e.currentTarget) setCasesDrawerOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="cases-drawer-title" className="bg-white w-full max-w-lg h-full flex flex-col shadow-[var(--shadow-float)] border-l border-[#e3e4e8]">
+        <div className="fixed inset-0 z-50 bg-[#111a4a]/60 flex justify-end" onClick={(e) => { if (e.target === e.currentTarget) setCasesDrawerOpen(false); }}>
+          <div ref={drawerRef} role="dialog" aria-modal="true" aria-labelledby="cases-drawer-title" className="bg-white w-full max-w-lg h-full flex flex-col shadow-[var(--shadow-float)] border-l border-[#e3e4e8]">
             <div className="px-6 py-5 border-b border-[#e3e4e8] flex items-center justify-between">
               <div>
                 <h2 id="cases-drawer-title" className="text-lg font-bold text-[#111a4a]">
@@ -338,9 +377,9 @@ export const Layout: React.FC<LayoutProps> = ({
                 onClick={() => setCasesDrawerOpen(false)}
                 aria-label="Cerrar mis solicitudes"
                 autoFocus
-                className="p-2 text-[#5c606b] hover:text-[#111a4a] rounded-[8px] hover:bg-[#f6f6f8]"
+                className="inline-flex items-center justify-center w-11 h-11 text-[#5c606b] hover:text-[#111a4a] rounded-[8px] hover:bg-[#f6f6f8]"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -363,17 +402,17 @@ export const Layout: React.FC<LayoutProps> = ({
                     {item.briefDescription}
                   </p>
                   <div className="pt-2 flex items-center justify-between border-t border-[#e3e4e8]">
-                    <span className="text-[11px] text-[#5c606b]">
+                    <span className="text-xs text-[#5c606b]">
                       Contacto: {item.preferredChannel} ({item.preferredSchedule})
                     </span>
                     <a
                       href={item.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#16845B] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0f6a49] hover:underline"
                     >
                       <span>Enviar por WhatsApp</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
@@ -387,15 +426,15 @@ export const Layout: React.FC<LayoutProps> = ({
                   onClearCases();
                   setCasesDrawerOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 text-xs text-[#B3261E] hover:underline"
+                className="inline-flex items-center gap-1.5 min-h-11 text-xs text-[#B3261E] hover:underline"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Limpiar registros locales</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCasesDrawerOpen(false)}
-                className="px-4 py-2 bg-[#111a4a] text-white text-xs font-semibold rounded-[8px]"
+                className="px-4 min-h-11 bg-[#111a4a] text-white text-xs font-semibold rounded-[8px]"
               >
                 Cerrar
               </button>

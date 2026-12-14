@@ -359,9 +359,9 @@ export const DAMAGE_CATEGORIES: DamageCategory[] = [
       }
     ],
     limitsAndScope: [
-      'Por protección de datos sensibles (Ley 1581), NUNCA solicitamos historias clínicas en formularios públicos.',
+      'Por protección de datos sensibles (Ley 1581), Nunca solicitamos historias clínicas en formularios públicos.',
       'NEXO Reclamaciones no es un bufete de litigio penal ni sustituye la representación reservada a abogados titulados.',
-      'Cuando el caso exige tasación jurídica de perjuicios morales, conciliación en derecho o demanda judicial, remitimos con total transparencia a abogados aliados independientes.'
+      'Cuando el caso exige tasación jurídica de perjuicios morales, conciliación en derecho o demanda judicial, te recomendamos un abogado independiente; sus honorarios se acuerdan directamente con él.'
     ],
     faqs: [
       {
@@ -413,7 +413,7 @@ export const DAMAGE_CATEGORIES: DamageCategory[] = [
     ],
     limitsAndScope: [
       'Cada situación se somete a un filtro preliminar para determinar si existe un tercero identificable y cobertura potencial.',
-      'Si el caso escapa de nuestro alcance técnico o no resulta viable documentalmente, te lo informamos con total honestidad desde el principio.'
+      'Si el caso escapa de nuestro alcance técnico o no resulta viable documentalmente, te lo decimos en la primera etapa.'
     ],
     faqs: [
       {
@@ -692,7 +692,7 @@ export const EDUCATIONAL_GUIDES: EducationalGuide[] = [
     keyTakeaways: [
       'Prioriza la seguridad de las personas antes de mover bienes o iniciar discusiones.',
       'Documenta la escena de lo general (panorámicas y entorno) a lo particular (detalles del daño y placas/identificación).',
-      'Nunca firmes desistimientos o acuerdos de pago en efectivo insuficientes sin haber evaluado el daño real con un técnico.'
+      'Antes de firmar un desistimiento o un acuerdo de pago, revisa con un técnico si cubre el daño real.'
     ],
     sections: [
       {
@@ -742,7 +742,7 @@ export const EDUCATIONAL_GUIDES: EducationalGuide[] = [
       'Las compañías de seguros evalúan expedientes, no suposiciones. Aprende cómo ordenar tus fotografías, cotizaciones y documentos para evitar reprocesos y solicitudes de aclaración.',
     keyTakeaways: [
       'Toda reclamación de terceros debe responder con pruebas tres preguntas: ¿Qué pasó?, ¿Por qué es responsabilidad del asegurado? y ¿Cuánto cuesta reparar el daño?',
-      'Un índice numerado de anexos facilita el trabajo del ajustador y transmite rigor profesional.',
+      'Un índice numerado de anexos facilita la revisión del ajustador.',
       'Cada gasto reclamado debe tener una relación directa con el daño ocurrido.'
     ],
     sections: [

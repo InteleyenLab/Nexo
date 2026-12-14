@@ -134,6 +134,7 @@ export default function App() {
   });
 
   const [intakeModalOpen, setIntakeModalOpen] = useState<boolean>(false);
+  const isFirstRoute = useRef(true);
 
   const [draft, setDraft] = useState<IntakeDraft>(() => {
     try {
@@ -201,6 +202,11 @@ export default function App() {
     }
     document.title = pageTitle;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (isFirstRoute.current) {
+      isFirstRoute.current = false;
+    } else {
+      document.getElementById('contenido')?.focus({ preventScroll: true });
+    }
   }, [currentPath]);
 
   const navigate = (path: string) => {
