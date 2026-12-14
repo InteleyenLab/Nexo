@@ -32,8 +32,8 @@ const pages = {
     type: 'home',
     title: 'Reclamar daños causados por terceros | NEXO Reclamaciones',
     description: '¿Un tercero dañó tu carro, moto, casa o negocio? Estudiamos tu caso en 45 minutos y te ayudamos a reclamar ante la aseguradora con pruebas en orden.',
-    h1: 'Reclama los daños que te causó un tercero, con pruebas en orden y una ruta clara',
-    intro: 'Si otro conductor, una obra vecina o un contratista dañó tu vehículo, tu vivienda o tu negocio, en NEXO Reclamaciones estudiamos tu caso, revisamos tus pruebas y te decimos con franqueza si es viable reclamar ante la aseguradora del responsable. Atendemos de forma virtual en toda Colombia.',
+    h1: 'Reclama los daños que sufriste con orientación clara y acompañamiento experto',
+    intro: 'Te ayudamos a evaluar reclamaciones de responsabilidad civil extracontractual cuando el responsable cuenta con una póliza de seguro vigente. Revisamos tus pruebas, analizamos la viabilidad del caso y te orientamos sobre el proceso de reclamación ante la aseguradora. Atendemos de forma virtual en toda Colombia.',
     sections: [
       ['Estudio inicial: $70.000 por 45 minutos', 'Sesión virtual en la que revisamos tus pruebas y decidimos si el caso es viable. Si no lo es, no lo tomamos y el estudio queda cubierto por los $70.000, sin cobros adicionales.'],
       ['Qué reclamamos', 'Daños causados por terceros a vehículos, motos y bicicletas; viviendas y propiedad horizontal; negocios; otros bienes, incluidos animales; y lesiones.'],

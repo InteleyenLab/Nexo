@@ -4,7 +4,6 @@ import {
   Car,
   Bike,
   Building2,
-  Store,
   CheckCircle2,
   XCircle,
   ShieldCheck,
@@ -38,30 +37,26 @@ const SITUATIONS: {
   {
     category: 'vehiculos',
     path: '/que-reclamamos/vehiculos',
-    title: 'Me chocaron el carro, la moto o la bicicleta',
-    examples: 'Choque en un semáforo, golpe estacionado, el otro conductor no responde.',
+    title: 'Sufrí daños y el responsable está asegurado',
+    examples:
+      'Dañaron mi vehículo, motocicleta, bicicleta, vivienda, negocio o mascota y, aunque el responsable tiene seguro, no he recibido respuesta ni compensación por los perjuicios.',
     Icon: Car
   },
   {
     category: 'vehiculos',
     path: '/que-reclamamos/vehiculos',
-    title: 'Conduzco en plataforma de transporte y me chocaron',
-    examples: 'Tu vehículo es tu ingreso y no sabes qué póliza responde por el daño.',
+    title: 'Dependes de tu vehículo para trabajar',
+    examples:
+      'Si un accidente te dejó fuera de operación, te orientamos sobre las pruebas y documentos que pueden respaldar una reclamación por los ingresos que dejaste de percibir.',
     Icon: Bike
   },
   {
     category: 'propiedades',
     path: '/que-reclamamos/propiedades',
-    title: 'Dañaron mi casa, apartamento o edificio',
-    examples: 'Grietas por una obra vecina, filtraciones, un vehículo contra la fachada.',
+    title: 'Dañaron mi vivienda, conjunto residencial o negocio',
+    examples:
+      'Evaluamos tu situación y te orientamos sobre las pruebas, cotizaciones y documentos que pueden respaldar una reclamación bien sustentada ante la aseguradora del responsable.',
     Icon: Building2
-  },
-  {
-    category: 'negocios',
-    path: '/que-reclamamos/negocios',
-    title: 'Afectaron mi negocio',
-    examples: 'Vitrina, equipos o mercancía dañados por un tercero, días sin poder vender.',
-    Icon: Store
   }
 ];
 
@@ -151,14 +146,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="bg-[#f6f6f8] border-b border-[#e3e4e8]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <Eyebrow>Daños causados por terceros · Colombia</Eyebrow>
+            <Eyebrow>Reclamaciones por daño material · Colombia</Eyebrow>
             <h1 className="text-[30px] leading-[1.15] sm:text-[42px] font-semibold text-[#111a4a] tracking-tight">
-              Reclama los daños que te causó un tercero, con pruebas en orden y una ruta clara
+              Reclama los daños que sufriste con orientación clara y acompañamiento experto
             </h1>
             <p className="text-base sm:text-lg text-[#3b3e47] leading-relaxed max-w-2xl">
-              Si otro conductor, una obra vecina o un contratista dañó tu vehículo, tu vivienda o tu
-              negocio, estudiamos tu caso en una sesión de 45 minutos, revisamos tus pruebas y te
-              decimos con franqueza si es viable reclamar ante la aseguradora del responsable.
+              Te ayudamos a evaluar reclamaciones de responsabilidad civil extracontractual cuando el
+              responsable cuenta con una póliza de seguro vigente. Revisamos tus pruebas, analizamos la
+              viabilidad del caso y te orientamos sobre el proceso de reclamación ante la aseguradora.
             </p>
 
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#111a4a]" aria-label="Condiciones del estudio">
@@ -226,7 +221,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {SITUATIONS.map(({ category, path, title, examples, Icon }) => (
               <article
                 key={title}

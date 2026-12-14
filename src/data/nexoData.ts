@@ -561,65 +561,65 @@ export const PROCESS_STAGES: ProcessStage[] = [
   {
     stepNumber: '01',
     title: 'Cuéntanos tu caso',
-    shortDesc: 'Describes brevemente el hecho en nuestro formulario de 3 pasos o por WhatsApp.',
+    shortDesc: 'Comparte la información básica del incidente a través de nuestro formulario o por WhatsApp.',
     detailedDesc:
-      'Inicias el contacto compartiendo los datos básicos del incidente: fecha aproximada, ciudad, tipo de daño y si conoces al tercero o su aseguradora. Por tu seguridad, en esta etapa inicial no pedimos documentos de identidad ni historias clínicas.',
-    clientAction: 'Completar la ficha inicial en menos de 3 minutos.',
-    nexoOutput: 'Código de registro interno y confirmación de recepción.'
+      'Indícanos la fecha aproximada del hecho, la ciudad donde ocurrió, el tipo de daño sufrido y, si la conoces, la información del presunto responsable o de su aseguradora. En esta etapa no solicitamos documentos de identidad ni información médica sensible.',
+    clientAction: 'Completar el formulario inicial en menos de 3 minutos.',
+    nexoOutput: 'Confirmación de recepción y registro interno del caso.'
   },
   {
     stepNumber: '02',
     title: 'Evaluación preliminar',
-    shortDesc: 'Revisamos el tipo de daño, la información disponible y si es viable avanzar.',
+    shortDesc: 'Analizamos la información disponible para identificar una posible responsabilidad y una eventual cobertura de seguro aplicable.',
     detailedDesc:
-      'Analizamos preliminarmente si el evento involucra la posible responsabilidad de un tercero, qué evidencias existen y cuál es el camino más honesto: iniciar con el estudio inicial, pedir datos faltantes o indicarte si requiere un abogado desde el inicio.',
-    clientAction: 'Confirmar datos básicos en la primera conversación.',
-    nexoOutput: 'Clasificación inicial del caso y recomendación transparente.'
+      'Realizamos una valoración preliminar de los hechos, revisamos las evidencias aportadas y te indicamos de forma transparente si existen fundamentos para continuar con el proceso o si se requieren documentos adicionales.',
+    clientAction: 'Confirmar los datos básicos y resolver las preguntas iniciales.',
+    nexoOutput: 'Concepto preliminar sobre la viabilidad del caso y recomendaciones iniciales.'
   },
   {
     stepNumber: '03',
     title: 'Orientación y propuesta',
-    shortDesc: 'Explicamos la ruta, el alcance del servicio, las tarifas y los límites reales.',
+    shortDesc: 'Te explicamos la estrategia documental, el funcionamiento del trámite y las alternativas disponibles.',
     detailedDesc:
-      'En el estudio inicial (45 min · $70.000) desglosamos qué documentos necesitas, cómo funciona el trámite ante la aseguradora y qué expectativas son realistas. Si deseas que te acompañemos en toda la gestión, te presentamos una propuesta escrita de acompañamiento.',
-    clientAction: 'Participar en la sesión de orientación y resolver dudas.',
-    nexoOutput: 'Hoja de ruta documental, checklist y propuesta escrita si aplica.'
+      'Durante una sesión de orientación de 45 minutos (estudio inicial, $70.000) revisamos la documentación disponible, identificamos los soportes que podrían fortalecer la reclamación, explicamos el procedimiento ante la aseguradora y resolvemos tus inquietudes. Si el caso es viable y deseas continuar, te presentamos una propuesta formal de acompañamiento.',
+    clientAction: 'Asistir a la sesión y aportar la información requerida.',
+    nexoOutput: 'Hoja de ruta, listado de documentos recomendados y propuesta de acompañamiento cuando aplique.'
   },
   {
     stepNumber: '04',
     title: 'Formalización transparente',
-    shortDesc: 'Si decides contratar el acompañamiento, firmamos contrato y autorizaciones claras.',
+    shortDesc: 'Si decides contratar nuestros servicios, formalizamos la relación mediante documentos claros y comprensibles.',
     detailedDesc:
-      'Todo servicio de acompañamiento queda respaldado por escrito: qué incluye, qué no incluye, forma de pago, honorarios, cláusula de confidencialidad y consentimiento expreso para el tratamiento de tus documentos bajo canales seguros.',
-    clientAction: 'Revisar y aprobar las condiciones escritas del servicio.',
-    nexoOutput: 'Relación formalizada y canal seguro de recepción documental.'
+      'Establecemos por escrito el alcance del servicio, los honorarios, las condiciones de pago, las obligaciones de cada parte, las medidas de confidencialidad y las autorizaciones necesarias para la correcta gestión de la reclamación.',
+    clientAction: 'Revisar y aprobar los documentos contractuales.',
+    nexoOutput: 'Contrato de prestación de servicios formalizado y habilitación de canales seguros para el intercambio de documentación.'
   },
   {
     stepNumber: '05',
-    title: 'Organización y gestión',
-    shortDesc: 'Preparamos la cronología, verificamos evidencias y estructuramos la reclamación.',
+    title: 'Estructuración y presentación de la reclamación',
+    shortDesc: 'Organizamos la información, consolidamos las evidencias y estructuramos el expediente de reclamación.',
     detailedDesc:
-      'Transformamos fotos sueltas, relatos y cotizaciones en un expediente ordenado y fácil de revisar por el analista de la aseguradora. Apoyamos la formulación y presentación de la solicitud conforme al alcance contratado.',
-    clientAction: 'Aportar los soportes, fotografías y cotizaciones reales.',
-    nexoOutput: 'Expediente técnico-documental estructurado y radicado.'
+      'Transformamos la documentación disponible en un expediente técnico y documental claro, coherente y debidamente soportado. Revisamos la cronología de los hechos, clasificamos las evidencias y preparamos la reclamación conforme al alcance del servicio contratado.',
+    clientAction: 'Aportar los documentos, fotografías, cotizaciones y demás soportes relacionados con el caso.',
+    nexoOutput: 'Expediente técnico-documental estructurado y reclamación preparada para su presentación o radicación.'
   },
   {
     stepNumber: '06',
-    title: 'Seguimiento continuo',
-    shortDesc: 'Registramos avances, fechas, pendientes y te explicamos cada respuesta.',
+    title: 'Seguimiento y acompañamiento',
+    shortDesc: 'Monitoreamos el avance de la reclamación y te mantenemos informado durante todo el proceso.',
     detailedDesc:
-      'Aplicamos disciplina operativa: cada caso tiene responsable, estado, próxima tarea y fecha de control. Si la aseguradora solicita una aclaración o emite una oferta, te explicamos su contenido en lenguaje cotidiano.',
-    clientAction: 'Estar al tanto de los reportes de avance que te enviamos.',
-    nexoOutput: 'Bitácora de seguimiento activa y explicación de comunicaciones.'
+      'Realizamos seguimiento a las actuaciones de la aseguradora, controlamos fechas relevantes y atendemos requerimientos de información adicional cuando corresponda. Te explicamos cada comunicación, solicitud o respuesta en términos claros para que puedas tomar decisiones informadas.',
+    clientAction: 'Atender oportunamente las solicitudes de información y revisar los reportes de avance.',
+    nexoOutput: 'Seguimiento documentado del caso, trazabilidad de las actuaciones y acompañamiento en la interpretación de las comunicaciones emitidas por la aseguradora.'
   },
   {
     stepNumber: '07',
-    title: 'Cierre y próximos pasos',
-    shortDesc: 'Documentamos el estado final, entregamos tu archivo o derivamos si se requiere.',
+    title: 'Cierre del proceso y definición de próximos pasos',
+    shortDesc: 'Consolidamos los resultados de la gestión y te orientamos sobre las acciones posteriores que correspondan.',
     detailedDesc:
-      'Concluimos la gestión entregándote el resumen completo de las actuaciones. Si hay acuerdo con la aseguradora, te orientamos en los pasos finales de cierre; si hay controversia jurídica, te orientamos para acudir a conciliación o abogado.',
-    clientAction: 'Tomar la decisión final informada sobre su caso.',
-    nexoOutput: 'Cierre administrativo documentado y expediente organizado.'
+      'Al finalizar nuestra intervención, entregamos un resumen documentado de las actuaciones realizadas, el estado de la reclamación y los soportes organizados del expediente. En caso de alcanzarse una solución con la aseguradora, te orientamos sobre las actuaciones necesarias para el cierre del trámite. Si persisten diferencias o surgen aspectos que exceden el alcance de nuestro servicio, te informamos de manera objetiva sobre las alternativas disponibles, incluyendo mecanismos de conciliación o la conveniencia de obtener asesoría jurídica especializada.',
+    clientAction: 'Evaluar la información suministrada y adoptar las decisiones finales relacionadas con tu reclamación.',
+    nexoOutput: 'Informe de cierre, expediente documental organizado y orientación sobre las siguientes actuaciones que puedan resultar procedentes.'
   }
 ];
 
